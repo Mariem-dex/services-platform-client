@@ -9,12 +9,14 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import tn.services.client.sharedstub.domain.AccountStatus;
+import tn.services.client.sharedstub.domain.ClientProfile;
 import tn.services.client.sharedstub.domain.ProviderAvailability;
 import tn.services.client.sharedstub.domain.ProviderProfile;
 import tn.services.client.sharedstub.domain.ServiceCategory;
 import tn.services.client.sharedstub.domain.ServiceOffering;
 import tn.services.client.sharedstub.domain.UserAccount;
 import tn.services.client.sharedstub.domain.UserRole;
+import tn.services.client.sharedstub.repository.ClientProfileRepository;
 import tn.services.client.sharedstub.repository.ProviderAvailabilityRepository;
 import tn.services.client.sharedstub.repository.ProviderProfileRepository;
 import tn.services.client.sharedstub.repository.ServiceCategoryRepository;
@@ -26,6 +28,7 @@ public class DemoDataInitializer {
 
     private final ServiceCategoryRepository categoryRepo;
     private final UserAccountRepository userRepo;
+    private final ClientProfileRepository clientProfileRepo;
     private final ProviderProfileRepository providerRepo;
     private final ServiceOfferingRepository serviceRepo;
     private final ProviderAvailabilityRepository availabilityRepo;
@@ -34,12 +37,14 @@ public class DemoDataInitializer {
     public DemoDataInitializer(
             ServiceCategoryRepository categoryRepo,
             UserAccountRepository userRepo,
+            ClientProfileRepository clientProfileRepo,
             ProviderProfileRepository providerRepo,
             ServiceOfferingRepository serviceRepo,
             ProviderAvailabilityRepository availabilityRepo,
             PasswordEncoder passwordEncoder) {
         this.categoryRepo = categoryRepo;
         this.userRepo = userRepo;
+        this.clientProfileRepo = clientProfileRepo;
         this.providerRepo = providerRepo;
         this.serviceRepo = serviceRepo;
         this.availabilityRepo = availabilityRepo;
@@ -134,20 +139,20 @@ public class DemoDataInitializer {
 
             serviceRepo.saveAll(List.of(s1, s2, s3, s4));
 
-            // Seed availability
+            // Seed availability for 30 days (24h/24)
             LocalDate today = LocalDate.now(ZoneOffset.UTC);
             for (ProviderProfile p : List.of(providerProfile, providerProfile2)) {
-                for (int day = 0; day < 14; day++) {
+                for (int day = 0; day < 30; day++) {
                     var date = today.plusDays(day);
                     ProviderAvailability window = new ProviderAvailability();
                     window.setProvider(p);
-                    window.setStartsAt(date.atTime(8, 0).toInstant(ZoneOffset.UTC));
-                    window.setEndsAt(date.atTime(18, 0).toInstant(ZoneOffset.UTC));
+                    window.setStartsAt(date.atStartOfDay().toInstant(ZoneOffset.UTC));
+                    window.setEndsAt(date.plusDays(1).atStartOfDay().toInstant(ZoneOffset.UTC));
                     availabilityRepo.save(window);
                 }
             }
 
-            // Seed a sample client account for testing login
+            // Seed client accounts with approved ClientProfile
             UserAccount clientUser = new UserAccount();
             clientUser.setName("Client Test");
             clientUser.setEmail("client@example.com");
@@ -158,7 +163,27 @@ public class DemoDataInitializer {
             clientUser.setTokenVersion(0);
             userRepo.save(clientUser);
 
-            System.out.println("🔧 Données de démonstration (catégories, prestataires, services, disponibilités) insérées !");
+            ClientProfile clientProfile = new ClientProfile();
+            clientProfile.setUser(clientUser);
+            clientProfile.setAddress("Tunis");
+            clientProfileRepo.save(clientProfile);
+
+            UserAccount mariemUser = new UserAccount();
+            mariemUser.setName("Mariem Merghni");
+            mariemUser.setEmail("merghnimariem064@gmail.com");
+            mariemUser.setPhone("+21620999000");
+            mariemUser.setPasswordHash(passwordEncoder.encode("Password123!"));
+            mariemUser.setRole(UserRole.CLIENT);
+            mariemUser.setAccountStatus(AccountStatus.APPROVED);
+            mariemUser.setTokenVersion(0);
+            userRepo.save(mariemUser);
+
+            ClientProfile mariemProfile = new ClientProfile();
+            mariemProfile.setUser(mariemUser);
+            mariemProfile.setAddress("Tunis");
+            clientProfileRepo.save(mariemProfile);
+
+            System.out.println("🔧 Données de démonstration (catégories, prestataires, services, disponibilités 24/7, clients avec profils) insérées avec succès !");
         }
     }
 

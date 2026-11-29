@@ -70,9 +70,9 @@ public class AuthService {
         account.setEmail(email);
         account.setPhone(phone);
         account.setPasswordHash(passwordEncoder.encode(request.password()));
-        account.setAccountStatus(AccountStatus.PENDING_APPROVAL);
         UserRole role = UserRole.valueOf(request.accountType());
         account.setRole(role);
+        account.setAccountStatus(role == UserRole.CLIENT ? AccountStatus.APPROVED : AccountStatus.PENDING_APPROVAL);
         userAccounts.save(account);
 
         if (role == UserRole.CLIENT) {

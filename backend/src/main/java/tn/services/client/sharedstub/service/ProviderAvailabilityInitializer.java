@@ -35,8 +35,8 @@ public class ProviderAvailabilityInitializer {
                     var date = today.plusDays(day);
                     ProviderAvailability window = new ProviderAvailability();
                     window.setProvider(provider);
-                    window.setStartsAt(date.atTime(8, 0).toInstant(ZoneOffset.UTC));
-                    window.setEndsAt(date.atTime(18, 0).toInstant(ZoneOffset.UTC));
+                    window.setStartsAt(date.atStartOfDay().toInstant(ZoneOffset.UTC));
+                    window.setEndsAt(date.plusDays(1).atStartOfDay().toInstant(ZoneOffset.UTC));
                     availabilityRepo.save(window);
                 }
             }
