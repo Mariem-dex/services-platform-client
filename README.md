@@ -1,5 +1,4 @@
-# Merghni — plateforme de services
-
+# MerghniServices
 Monorepo universitaire de mise en relation entre clients et fournisseurs. Ce dépôt couvre le périmètre Client; les fonctions fournisseur et administration restent hors périmètre, à l'exception des stubs partagés indispensables aux parcours Client.
 
 ## Fonctionnalités prévues
