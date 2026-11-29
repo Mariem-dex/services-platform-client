@@ -3,7 +3,7 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "merghni-client": {
+    "services-client": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -64,10 +64,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "merghni-client:build:production"
+              "buildTarget": "services-client:build:production"
             },
             "development": {
-              "buildTarget": "merghni-client:build:development"
+              "buildTarget": "services-client:build:development"
             }
           },
           "defaultConfiguration": "development"
@@ -97,5 +97,8 @@
         }
       }
     }
+  },
+  "cli": {
+    "analytics": "42a51e77-103e-4b53-9184-b5ad1f9ca937"
   }
 }

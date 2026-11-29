@@ -16,18 +16,20 @@ describe('App', () => {
           provide: AuthService,
           useValue: {
             isAuthenticated: () => false,
-            loadCurrentUser: () => EMPTY
+            currentUser: () => null,
+            loadCurrentUser: () => EMPTY,
+            logoutError: () => ''
           }
         }
       ],
     }).compileComponents();
   });
 
-  it('renders the Merghni navigation shell', () => {
+  it('renders the Services navigation shell', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('.brand')?.textContent).toContain('merghni');
+    expect(compiled.querySelector('.brand span:last-child')?.textContent?.trim()).toBe('Services');
     expect(compiled.querySelector('router-outlet')).toBeTruthy();
   });
 });

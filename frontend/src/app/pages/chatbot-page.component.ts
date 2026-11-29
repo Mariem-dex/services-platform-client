@@ -1,3 +1,4 @@
+import { errorTranslationKey } from '../core/error-translation';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -55,7 +56,7 @@ interface ChatMessage {
               <button type="submit" class="button button-outline" [disabled]="!appealReason.trim()">{{ 'chat.submitAppeal' | translate }}</button>
             </form>
           </ng-container>
-          <p class="error-message" role="alert" *ngIf="error">{{ error }}</p>
+          <p class="error-message" role="alert" *ngIf="error">{{ error | translate }}</p>
         </div>
         <form class="chat-compose" (ngSubmit)="send()">
           <label class="visually-hidden" for="chat-message">{{ 'chat.messageLabel' | translate }}</label>
@@ -81,7 +82,7 @@ export class ChatbotPageComponent implements OnInit {
   private locale = 'fr';
 
   ngOnInit(): void {
-    this.locale = localStorage.getItem('merghni.language') === 'ar' ? 'ar' : 'fr';
+    this.locale = localStorage.getItem('services.language') === 'ar' ? 'ar' : 'fr';
   }
 
   send(): void {
@@ -102,7 +103,7 @@ export class ChatbotPageComponent implements OnInit {
         this.busy = false;
       },
       error: error => {
-        this.error = error?.error?.message ?? 'The assistant could not reply. Please retry.';
+        this.error = errorTranslationKey(error, 'errors.chatbotReply');
         this.busy = false;
       }
     });
@@ -122,7 +123,7 @@ export class ChatbotPageComponent implements OnInit {
         });
         this.appealReason = '';
       },
-      error: error => this.error = error?.error?.message ?? 'The appeal could not be submitted.'
+      error: error => this.error = errorTranslationKey(error, 'errors.appealSubmit')
     });
   }
 }

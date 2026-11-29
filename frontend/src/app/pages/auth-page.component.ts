@@ -1,3 +1,4 @@
+import { errorTranslationKey } from '../core/error-translation';
 import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -12,7 +13,7 @@ import { AuthService } from '../core/auth.service';
   template: `
     <section class="auth-layout">
       <div class="auth-aside">
-        <a class="brand" routerLink="/"><span class="brand-mark">M</span><span>merghni</span></a>
+        <a class="brand" routerLink="/"><span class="brand-mark">S</span><span>Services</span></a>
         <div class="aside-copy">
           <span class="aside-icon" aria-hidden="true">⌂</span>
           <h1>{{ (isRegister ? 'auth.registerTitle' : 'auth.loginTitle') | translate }}</h1>
@@ -32,7 +33,7 @@ import { AuthService } from '../core/auth.service';
               {{ 'auth.provider' | translate }}
             </button>
           </div>
-          <p class="error-message" role="alert" *ngIf="error">{{ error }}</p>
+          <p class="error-message" role="alert" *ngIf="error">{{ error | translate }}</p>
           <p class="success-message" role="status" *ngIf="success">{{ success }}</p>
           <form (ngSubmit)="submit()" #authForm="ngForm">
             <div class="field" *ngIf="isRegister">
@@ -126,7 +127,7 @@ export class AuthPageComponent {
           this.busy = false;
         },
         error: error => {
-          this.error = error?.error?.message ?? 'Registration could not be completed.';
+          this.error = errorTranslationKey(error, 'errors.registrationFailed');
           this.busy = false;
         }
       });
@@ -135,11 +136,20 @@ export class AuthPageComponent {
 
     this.auth.login(this.identifier, this.password).subscribe({
       next: () => {
-        this.busy = false;
-        void this.router.navigateByUrl('/');
+        this.auth.loadCurrentUser().subscribe({
+          next: user => {
+            this.busy = false;
+            void this.router.navigateByUrl(user.role === 'CLIENT' ? '/dashboard' : '/');
+          },
+          error: error => {
+            this.auth.logout(false);
+            this.error = errorTranslationKey(error, 'errors.accountVerify');
+            this.busy = false;
+          }
+        });
       },
       error: error => {
-        this.error = error?.error?.message ?? 'Sign in failed. Check your connection and try again.';
+        this.error = errorTranslationKey(error, 'errors.signInFailed');
         this.busy = false;
       }
     });

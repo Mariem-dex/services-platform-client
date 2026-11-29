@@ -1,3 +1,4 @@
+import { errorTranslationKey } from '../core/error-translation';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -15,7 +16,7 @@ import { ApiService } from '../core/api.service';
         <p class="eyebrow">{{ 'auth.security' | translate }}</p>
         <h1>{{ (token ? 'reset.newTitle' : 'reset.title') | translate }}</h1>
         <p class="muted">{{ (token ? 'reset.newDescription' : 'reset.description') | translate }}</p>
-        <p class="error-message" role="alert" *ngIf="error">{{ error }}</p>
+        <p class="error-message" role="alert" *ngIf="error">{{ error | translate }}</p>
         <p class="success-message" role="status" *ngIf="success">{{ success }}</p>
         <form (ngSubmit)="submit()" *ngIf="!success">
           <div class="field" *ngIf="!token">
@@ -61,7 +62,7 @@ export class ResetPasswordPageComponent implements OnInit {
     this.error = '';
     this.success = '';
     if (this.token && this.password !== this.confirmPassword) {
-      this.error = 'The passwords do not match.';
+      this.error = 'errors.passwordMismatch';
       return;
     }
     this.busy = true;
@@ -76,7 +77,7 @@ export class ResetPasswordPageComponent implements OnInit {
         this.busy = false;
       },
       error: error => {
-        this.error = error?.error?.message ?? 'Password recovery could not be completed.';
+        this.error = errorTranslationKey(error, 'errors.passwordRecovery');
         this.busy = false;
       }
     });

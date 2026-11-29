@@ -1,1 +1,1 @@
-window.MERGHNI_CONFIG = window.MERGHNI_CONFIG || { apiBaseUrl: '/api' };
+window.SERVICES_CONFIG = window.SERVICES_CONFIG || { apiBaseUrl: '/api' };

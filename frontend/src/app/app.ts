@@ -15,9 +15,9 @@ export class App {
   readonly auth = inject(AuthService);
   private readonly translate = inject(TranslateService);
   readonly language = signal<'fr' | 'ar'>(
-    localStorage.getItem('merghni.language') === 'ar' ? 'ar' : 'fr'
+    localStorage.getItem('services.language') === 'ar' ? 'ar' : 'fr'
   );
-  readonly isDark = signal(localStorage.getItem('merghni.theme') === 'dark');
+  readonly isDark = signal(localStorage.getItem('services.theme') === 'dark');
   readonly sessionWarning = signal('');
 
   constructor() {
@@ -25,20 +25,20 @@ export class App {
     this.applyTheme(this.isDark());
     if (this.auth.isAuthenticated()) {
       this.auth.loadCurrentUser().subscribe({
-        error: () => this.sessionWarning.set('Unable to verify your session. Some actions may require signing in again.')
+        error: () => this.sessionWarning.set('errors.sessionVerify')
       });
     }
   }
 
   toggleLanguage(): void {
     this.language.set(this.language() === 'fr' ? 'ar' : 'fr');
-    localStorage.setItem('merghni.language', this.language());
+    localStorage.setItem('services.language', this.language());
     this.applyLanguage(this.language());
   }
 
   toggleTheme(): void {
     this.isDark.update(value => !value);
-    localStorage.setItem('merghni.theme', this.isDark() ? 'dark' : 'light');
+    localStorage.setItem('services.theme', this.isDark() ? 'dark' : 'light');
     this.applyTheme(this.isDark());
   }
 

@@ -9,6 +9,7 @@ import {
   CurrentUser,
   NotificationItem,
   AuthResponse,
+  ProviderSummary,
   Review,
   ReviewSubmission,
   ServiceCard
@@ -23,6 +24,7 @@ export interface ServiceSearch {
   latitude?: number | null;
   longitude?: number | null;
   availableOn?: string | null;
+  providerId?: string | null;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -48,11 +50,16 @@ export class ApiService {
       params = params.set('longitude', filters.longitude);
     }
     if (filters.availableOn?.trim()) params = params.set('availableOn', filters.availableOn.trim());
+    if (filters.providerId?.trim()) params = params.set('providerId', filters.providerId.trim());
     return this.http.get<ServiceCard[]>(`${this.apiUrl}/services`, { params });
   }
 
   getService(serviceId: string): Observable<ServiceCard> {
     return this.http.get<ServiceCard>(`${this.apiUrl}/services/${encodeURIComponent(serviceId)}`);
+  }
+
+  getProvider(providerId: string): Observable<ProviderSummary> {
+    return this.http.get<ProviderSummary>(`${this.apiUrl}/providers/${encodeURIComponent(providerId)}`);
   }
 
   getProviderReviews(providerId: string): Observable<Review[]> {
@@ -67,6 +74,10 @@ export class ApiService {
 
   login(identifier: string, password: string): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${this.apiUrl}/auth/login`, { identifier, password });
+  }
+
+  logout(): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/auth/logout`, {});
   }
 
   register(payload: {
@@ -110,6 +121,12 @@ export class ApiService {
     return this.http.get<Appointment[]>(`${this.apiUrl}/client/appointments`);
   }
 
+  getAppointment(appointmentId: string): Observable<Appointment> {
+    return this.http.get<Appointment>(
+      `${this.apiUrl}/client/appointments/${encodeURIComponent(appointmentId)}`
+    );
+  }
+
   createAppointment(serviceId: string, scheduledAt: string): Observable<Appointment> {
     return this.http.post<Appointment>(`${this.apiUrl}/client/appointments`, {
       serviceId,
@@ -130,6 +147,10 @@ export class ApiService {
       rating,
       comment
     });
+  }
+
+  getMyReviews(): Observable<Review[]> {
+    return this.http.get<Review[]>(`${this.apiUrl}/client/reviews`);
   }
 
   createModerationAppeal(incidentId: string, reason: string): Observable<{ id: string; status: string }> {

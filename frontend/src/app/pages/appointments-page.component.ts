@@ -1,3 +1,4 @@
+import { errorTranslationKey } from '../core/error-translation';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -26,7 +27,7 @@ interface ReviewFormState {
         <h1>{{ 'bookings.title' | translate }}</h1>
         <p class="muted">{{ 'bookings.description' | translate }}</p>
       </header>
-      <p class="error-message" role="alert" *ngIf="error">{{ error }}</p>
+      <p class="error-message" role="alert" *ngIf="error">{{ error | translate }}</p>
       <div class="booking-list" *ngIf="appointments.length">
         <article class="booking-item" *ngFor="let appointment of appointments">
           <div class="booking-icon" aria-hidden="true">⌂</div>
@@ -42,13 +43,14 @@ interface ReviewFormState {
             <div class="booking-actions">
               <button class="button button-outline" type="button" *ngIf="appointment.canCancel"
                 (click)="cancel(appointment)">{{ 'bookings.cancel' | translate }}</button>
+              <a class="button button-outline" [routerLink]="['/bookings', appointment.id]">{{ 'dashboard.view' | translate }}</a>
               <a class="button button-subtle" [routerLink]="['/services', appointment.serviceId]">{{ 'home.viewService' | translate }}</a>
             </div>
             <section class="review-box" *ngIf="appointment.status === 'COMPLETED' && !appointment.reviewSubmitted">
               <h3>{{ 'review.title' | translate }}</h3>
               <ng-container *ngIf="formFor(appointment.id) as form">
                 <p class="success-message" role="status" *ngIf="form.message">{{ form.message }}</p>
-                <p class="error-message" role="alert" *ngIf="form.error">{{ form.error }}</p>
+                <p class="error-message" role="alert" *ngIf="form.error">{{ form.error | translate }}</p>
                 <form *ngIf="!form.message" (ngSubmit)="submitReview(appointment)">
                   <div class="field">
                     <label [for]="'rating-' + appointment.id">{{ 'review.rating' | translate }}</label>
@@ -127,7 +129,7 @@ export class AppointmentsPageComponent implements OnInit {
       next: updated => {
         this.appointments = this.appointments.map(item => item.id === updated.id ? updated : item);
       },
-      error: error => this.error = error?.error?.message ?? 'The request could not be cancelled.'
+      error: error => this.error = errorTranslationKey(error, 'errors.bookingCancel')
     });
   }
 
@@ -139,7 +141,7 @@ export class AppointmentsPageComponent implements OnInit {
         form.message = result.message;
         form.incidentId = result.moderationIncidentId ?? '';
       },
-      error: error => form.error = error?.error?.message ?? 'The review could not be submitted.'
+      error: error => form.error = errorTranslationKey(error, 'errors.reviewSubmit')
     });
   }
 
@@ -150,7 +152,7 @@ export class AppointmentsPageComponent implements OnInit {
         form.message = 'Your appeal was submitted for human review.';
         form.appealSubmitted = true;
       },
-      error: error => form.error = error?.error?.message ?? 'The appeal could not be submitted.'
+      error: error => form.error = errorTranslationKey(error, 'errors.appealSubmit')
     });
   }
 
@@ -162,7 +164,7 @@ export class AppointmentsPageComponent implements OnInit {
         this.loading = false;
       },
       error: error => {
-        this.error = error?.error?.message ?? 'Could not load your requests.';
+        this.error = errorTranslationKey(error, 'errors.requestsLoad');
         this.loading = false;
       }
     });

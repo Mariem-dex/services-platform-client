@@ -1,9 +1,9 @@
 declare global {
   interface Window {
-    MERGHNI_CONFIG?: {
+    SERVICES_CONFIG?: {
       apiBaseUrl?: string;
     };
   }
 }
 
-export const apiBaseUrl = (window.MERGHNI_CONFIG?.apiBaseUrl ?? '/api').replace(/\/+$/, '');
+export const apiBaseUrl = (window.SERVICES_CONFIG?.apiBaseUrl ?? '/api').replace(/\/+$/, '');

@@ -4,16 +4,22 @@
 }
 
 .topbar {
-  align-items: center;
   background: rgba(255, 255, 255, 0.94);
   border-bottom: 1px solid var(--border);
-  display: flex;
-  gap: 2rem;
-  justify-content: space-between;
-  padding: 0.9rem clamp(1rem, 4vw, 4rem);
   position: sticky;
   top: 0;
   z-index: 20;
+}
+
+.topbar-inner {
+  align-items: center;
+  display: flex;
+  gap: 2rem;
+  justify-content: space-between;
+  margin-inline: auto;
+  max-width: 1280px;
+  min-height: 4.5rem;
+  padding-inline: var(--container-gutter);
 }
 
 .brand {
@@ -104,13 +110,18 @@ main {
 }
 
 .site-footer {
-  align-items: center;
   border-top: 1px solid var(--border);
   color: var(--muted);
-  display: flex;
   font-size: 0.82rem;
+}
+
+.footer-inner {
+  align-items: center;
+  display: flex;
   justify-content: space-between;
-  padding: 1.25rem clamp(1rem, 4vw, 4rem);
+  margin-inline: auto;
+  max-width: 1280px;
+  padding: 1.25rem var(--container-gutter);
 }
 
 :host-context([dir='rtl']) .topbar,
@@ -119,9 +130,10 @@ main {
 }
 
 @media (max-width: 760px) {
-  .topbar {
+  .topbar-inner {
     flex-wrap: wrap;
     gap: 0.6rem 1rem;
+    padding-block: 0.65rem;
   }
 
   .main-nav {
@@ -142,5 +154,11 @@ main {
 
   .top-auth {
     display: none;
+  }
+
+  .footer-inner {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.4rem;
   }
 }

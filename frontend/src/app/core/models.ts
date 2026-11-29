@@ -1,4 +1,4 @@
-export type UserRole = 'CLIENT' | 'PROVIDER' | 'ADMIN' | 'ADMIN_SAAS';
+export type UserRole = 'VISITOR' | 'CLIENT' | 'PROVIDER' | 'ADMIN' | 'ADMIN_SAAS';
 export type AppointmentStatus = 'PENDING' | 'ACCEPTED' | 'REFUSED' | 'CANCELLED' | 'COMPLETED';
 export type LanguageCode = 'fr' | 'ar';
 
@@ -16,6 +16,15 @@ export interface ServiceCard {
   latitude: number | null;
   longitude: number | null;
   averageRating: number;
+}
+
+export interface ProviderSummary {
+  id: string;
+  name: string;
+  domain: string;
+  zone: string;
+  latitude: number | null;
+  longitude: number | null;
 }
 
 export interface AuthResponse {

@@ -1,3 +1,4 @@
+import { errorTranslationKey } from '../core/error-translation';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -25,13 +26,13 @@ import { Review, ServiceCard } from '../core/models';
             <div><span class="fact-icon">⌖</span><span><small>{{ 'detail.zone' | translate }}</small><strong>{{ item.zone }}</strong></span></div>
             <div><span class="fact-icon">◷</span><span><small>{{ 'detail.availability' | translate }}</small><strong>{{ (item.available ? 'search.available' : 'search.unavailable') | translate }}</strong></span></div>
           </div>
-          <section class="provider-card">
+          <a class="provider-card" [routerLink]="['/providers', item.providerId]">
             <span class="provider-avatar large">{{ item.providerName.charAt(0) }}</span>
             <div><small>{{ 'detail.provider' | translate }}</small><h2>{{ item.providerName }}</h2><p>{{ item.providerDomain }} · {{ item.zone }}</p></div>
-          </section>
+          </a>
           <section class="provider-reviews">
             <h2>{{ 'detail.reviewsTitle' | translate }}</h2>
-            <p class="error-message" role="alert" *ngIf="reviewError">{{ reviewError }}</p>
+            <p class="error-message" role="alert" *ngIf="reviewError">{{ reviewError | translate }}</p>
             <article class="provider-review" *ngFor="let review of reviews">
               <div class="review-heading">
                 <strong>{{ review.rating }} / 5 ★</strong>
@@ -43,13 +44,14 @@ import { Review, ServiceCard } from '../core/models';
           </section>
           <section class="report-card" *ngIf="auth.currentUser()?.role === 'CLIENT'">
             <h2>{{ 'detail.reportTitle' | translate }}</h2>
+            <a class="button button-outline" [routerLink]="['/report', 'PROVIDER', item.providerId]">{{ 'report.title' | translate }}</a>
             <form (ngSubmit)="reportProvider(item.providerId)">
               <div class="field">
                 <label for="reportDetails">{{ 'detail.reportDetails' | translate }}</label>
                 <textarea id="reportDetails" name="reportDetails" [(ngModel)]="reportDetails"
                   required maxlength="1000"></textarea>
               </div>
-              <p class="error-message" role="alert" *ngIf="reportError">{{ reportError }}</p>
+              <p class="error-message" role="alert" *ngIf="reportError">{{ reportError | translate }}</p>
               <p class="success-message" role="status" *ngIf="reportMessage">{{ reportMessage }}</p>
               <button class="button button-outline" type="submit"
                 [disabled]="reporting || !reportDetails.trim()">{{ 'detail.reportSubmit' | translate }}</button>
@@ -60,22 +62,16 @@ import { Review, ServiceCard } from '../core/models';
           <p class="eyebrow">{{ 'detail.booking' | translate }}</p>
           <div class="detail-price">{{ item.price | number:'1.0-2' }} <small>DT</small></div>
           <p class="muted">{{ 'detail.paymentNote' | translate }}</p>
-          <div class="field">
-            <label for="appointment-date">{{ 'detail.chooseDate' | translate }}</label>
-            <input id="appointment-date" type="datetime-local" [(ngModel)]="scheduledAt" [min]="minDate">
-          </div>
-          <p class="error-message" role="alert" *ngIf="error">{{ error }}</p>
-          <p class="success-message" role="status" *ngIf="success">{{ success }}</p>
-          <button class="button button-primary booking-button" type="button" (click)="book()" [disabled]="busy || !item.available">
-            {{ 'detail.requestBooking' | translate }}
-          </button>
+          <p class="error-message" role="alert" *ngIf="error">{{ error | translate }}</p>
+          <a class="button button-primary booking-button" [routerLink]="['/bookings/new', item.id]"
+            *ngIf="auth.isAuthenticated() && item.available">{{ 'detail.requestBooking' | translate }}</a>
           <a class="button button-outline booking-button" routerLink="/login" *ngIf="!auth.isAuthenticated()">{{ 'detail.signInToBook' | translate }}</a>
           <p class="booking-note">{{ 'detail.approvalNote' | translate }}</p>
         </aside>
       </div>
     </section>
     <section class="detail-page" *ngIf="!service && !error"><p>{{ 'common.loading' | translate }}</p></section>
-    <section class="detail-page" *ngIf="error && !service"><p class="error-message">{{ error }}</p></section>
+    <section class="detail-page" *ngIf="error && !service"><p class="error-message">{{ error | translate }}</p></section>
   `,
   styleUrl: './service-detail-page.component.scss'
 })
@@ -84,11 +80,7 @@ export class ServiceDetailPageComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly api = inject(ApiService);
   service: ServiceCard | null = null;
-  scheduledAt = '';
-  minDate = '';
   error = '';
-  success = '';
-  busy = false;
   reportDetails = '';
   reportError = '';
   reportMessage = '';
@@ -98,9 +90,6 @@ export class ServiceDetailPageComponent implements OnInit {
   reviewError = '';
 
   ngOnInit(): void {
-    const min = new Date(Date.now() + 60 * 60 * 1000);
-    this.minDate = this.toLocalInput(min);
-    this.scheduledAt = this.toLocalInput(new Date(Date.now() + 24 * 60 * 60 * 1000));
     this.route.paramMap.subscribe(params => {
       const id = params.get('serviceId');
       if (!id) return;
@@ -113,34 +102,13 @@ export class ServiceDetailPageComponent implements OnInit {
               this.reviewsLoaded = true;
             },
             error: error => {
-              this.reviewError = error?.error?.message ?? 'Could not load client reviews.';
+              this.reviewError = errorTranslationKey(error, 'errors.clientReviewsLoad');
               this.reviewsLoaded = true;
             }
           });
         },
-        error: error => this.error = error?.error?.message ?? 'Could not load this service.'
+        error: error => this.error = errorTranslationKey(error, 'errors.serviceLoad')
       });
-    });
-  }
-
-  book(): void {
-    if (!this.service || !this.scheduledAt) return;
-    if (!this.auth.isAuthenticated()) {
-      this.error = 'Sign in with an approved client account to request a booking.';
-      return;
-    }
-    this.busy = true;
-    this.error = '';
-    this.success = '';
-    this.api.createAppointment(this.service.id, new Date(this.scheduledAt).toISOString()).subscribe({
-      next: () => {
-        this.success = 'Your request was sent. You can follow its status in My requests.';
-        this.busy = false;
-      },
-      error: error => {
-        this.error = error?.error?.message ?? 'The booking request could not be sent.';
-        this.busy = false;
-      }
     });
   }
 
@@ -155,14 +123,10 @@ export class ServiceDetailPageComponent implements OnInit {
         this.reporting = false;
       },
       error: error => {
-        this.reportError = error?.error?.message ?? 'The report could not be sent.';
+        this.reportError = errorTranslationKey(error, 'errors.serviceReport');
         this.reporting = false;
       }
     });
   }
 
-  private toLocalInput(date: Date): string {
-    const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
-    return localDate.toISOString().slice(0, 16);
-  }
 }

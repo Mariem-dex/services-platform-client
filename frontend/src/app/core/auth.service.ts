@@ -4,7 +4,7 @@ import { Observable, tap } from 'rxjs';
 import { ApiService } from './api.service';
 import { AuthResponse, CurrentUser } from './models';
 
-const TOKEN_KEY = 'merghni.access-token';
+const TOKEN_KEY = 'services.access-token';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -15,6 +15,7 @@ export class AuthService {
 
   readonly isAuthenticated = computed(() => this.tokenSignal() !== null);
   readonly currentUser = this.userSignal.asReadonly();
+  readonly logoutError = signal('');
 
   accessToken(): string | null {
     return this.tokenSignal();
@@ -33,7 +34,23 @@ export class AuthService {
     return this.api.getCurrentUser().pipe(tap(user => this.userSignal.set(user)));
   }
 
-  logout(navigate = true): void {
+  logout(navigate = true, revokeServerToken = true): void {
+    const token = this.tokenSignal();
+    if (revokeServerToken && token) {
+      this.logoutError.set('');
+      this.api.logout().subscribe({
+        next: () => this.clearLocalSession(navigate),
+        error: () => {
+          this.logoutError.set('errors.logoutFailed');
+          this.clearLocalSession(navigate);
+        }
+      });
+      return;
+    }
+    this.clearLocalSession(navigate);
+  }
+
+  private clearLocalSession(navigate: boolean): void {
     sessionStorage.removeItem(TOKEN_KEY);
     this.tokenSignal.set(null);
     this.userSignal.set(null);

@@ -1,3 +1,4 @@
+import { errorTranslationKey } from '../core/error-translation';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -14,7 +15,7 @@ import { NotificationItem } from '../core/models';
         <h1>{{ 'notifications.title' | translate }}</h1>
         <p class="muted">{{ 'notifications.description' | translate }}</p>
       </header>
-      <p class="error-message" role="alert" *ngIf="error">{{ error }}</p>
+      <p class="error-message" role="alert" *ngIf="error">{{ error | translate }}</p>
       <section class="notification-group" *ngFor="let group of groups">
         <h2>{{ group.label | translate }} <span>{{ group.items.length }}</span></h2>
         <article class="notification-item" *ngFor="let item of group.items" [class.unread]="!item.read">
@@ -70,7 +71,7 @@ export class NotificationsPageComponent implements OnInit {
   markRead(item: NotificationItem): void {
     this.api.markNotificationRead(item.id).subscribe({
       next: updated => this.items = this.items.map(current => current.id === updated.id ? updated : current),
-      error: error => this.error = error?.error?.message ?? 'Could not update this notification.'
+      error: error => this.error = errorTranslationKey(error, 'errors.notificationsUpdate')
     });
   }
 
@@ -88,7 +89,7 @@ export class NotificationsPageComponent implements OnInit {
         this.loading = false;
       },
       error: error => {
-        this.error = error?.error?.message ?? 'Could not load notifications.';
+        this.error = errorTranslationKey(error, 'errors.notificationsLoad');
         this.loading = false;
       }
     });

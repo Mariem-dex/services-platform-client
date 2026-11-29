@@ -2,6 +2,9 @@
   display: grid;
   grid-template-columns: minmax(18rem, 0.9fr) minmax(24rem, 1.1fr);
   min-height: calc(100vh - 8rem);
+  margin-inline: auto;
+  max-width: 1280px;
+  width: 100%;
 }
 
 .auth-aside {

@@ -1,6 +1,8 @@
+import { errorTranslationKey } from '../core/error-translation';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ApiService } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
@@ -8,7 +10,7 @@ import { ClientProfile } from '../core/models';
 
 @Component({
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslatePipe],
+  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe],
   template: `
     <section class="page-wrap">
       <header class="page-heading">
@@ -16,8 +18,9 @@ import { ClientProfile } from '../core/models';
         <h1>{{ 'profile.title' | translate }}</h1>
         <p class="muted">{{ 'profile.description' | translate }}</p>
       </header>
-      <p class="error-message" role="alert" *ngIf="error">{{ error }}</p>
+      <p class="error-message" role="alert" *ngIf="error">{{ error | translate }}</p>
       <p class="success-message" role="status" *ngIf="success">{{ success }}</p>
+      <a class="button button-outline" routerLink="/profile/edit">{{ 'profile.editTitle' | translate }}</a>
       <form class="profile-card" *ngIf="profile" (ngSubmit)="save()">
         <div class="profile-avatar">{{ profile.name.charAt(0) }}</div>
         <div class="profile-fields">
@@ -106,7 +109,7 @@ export class ProfilePageComponent implements OnInit {
   ngOnInit(): void {
     this.api.getProfile().subscribe({
       next: profile => this.profile = profile,
-      error: error => this.error = error?.error?.message ?? 'Could not load your profile.'
+      error: error => this.error = errorTranslationKey(error, 'errors.profileLoad')
     });
   }
 
@@ -120,14 +123,14 @@ export class ProfilePageComponent implements OnInit {
       .subscribe({
         next: profile => {
           this.profile = profile;
-          localStorage.setItem('merghni.language', profile.preferredLanguage);
+          localStorage.setItem('services.language', profile.preferredLanguage);
           void this.translate.use(profile.preferredLanguage).subscribe({
             next: () => {
               document.documentElement.lang = profile.preferredLanguage;
               document.documentElement.dir = profile.preferredLanguage === 'ar' ? 'rtl' : 'ltr';
             }
           });
-          localStorage.setItem('merghni.theme', profile.theme);
+          localStorage.setItem('services.theme', profile.theme);
           const dark = profile.theme === 'dark'
               || (profile.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
           document.documentElement.dataset['theme'] = dark ? 'dark' : 'light';
@@ -135,7 +138,7 @@ export class ProfilePageComponent implements OnInit {
           this.saving = false;
         },
         error: error => {
-          this.error = error?.error?.message ?? 'Your profile could not be saved.';
+          this.error = errorTranslationKey(error, 'errors.profileSave');
           this.saving = false;
         }
       });
@@ -145,7 +148,7 @@ export class ProfilePageComponent implements OnInit {
     this.error = '';
     this.success = '';
     if (this.newPassword !== this.confirmNewPassword) {
-      this.error = 'The new passwords do not match.';
+      this.error = 'errors.passwordMismatch';
       return;
     }
     this.changingPassword = true;
@@ -156,10 +159,10 @@ export class ProfilePageComponent implements OnInit {
         this.newPassword = '';
         this.confirmNewPassword = '';
         this.changingPassword = false;
-        window.setTimeout(() => this.auth.logout(), 2500);
+        window.setTimeout(() => this.auth.logout(true, false), 2500);
       },
       error: error => {
-        this.error = error?.error?.message ?? 'Your password could not be changed.';
+        this.error = errorTranslationKey(error, 'errors.passwordChange');
         this.changingPassword = false;
       }
     });
