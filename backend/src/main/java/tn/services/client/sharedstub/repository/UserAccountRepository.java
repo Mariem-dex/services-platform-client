@@ -1,8 +1,8 @@
-package tn.merghni.client.sharedstub.repository;
+package tn.services.client.sharedstub.repository;
 
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
-import tn.merghni.client.sharedstub.domain.UserAccount;
+import tn.services.client.sharedstub.domain.UserAccount;
 
 public interface UserAccountRepository extends JpaRepository<UserAccount, String> {
     Optional<UserAccount> findByEmailIgnoreCase(String email);

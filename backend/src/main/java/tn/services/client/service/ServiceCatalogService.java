@@ -1,4 +1,4 @@
-package tn.merghni.client.service;
+package tn.services.client.service;
 
 import java.util.Comparator;
 import java.util.HashMap;
@@ -10,15 +10,15 @@ import java.time.ZoneOffset;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import tn.merghni.client.api.BusinessException;
-import tn.merghni.client.api.dto.ServiceCardResponse;
-import tn.merghni.client.repository.ReviewRepository;
-import tn.merghni.client.sharedstub.domain.AccountStatus;
-import tn.merghni.client.sharedstub.domain.ProviderProfile;
-import tn.merghni.client.sharedstub.domain.ServiceOffering;
-import tn.merghni.client.sharedstub.repository.ProviderAvailabilityRepository;
-import tn.merghni.client.sharedstub.repository.ServiceCategoryRepository;
-import tn.merghni.client.sharedstub.repository.ServiceOfferingRepository;
+import tn.services.client.api.BusinessException;
+import tn.services.client.api.dto.ServiceCardResponse;
+import tn.services.client.repository.ReviewRepository;
+import tn.services.client.sharedstub.domain.AccountStatus;
+import tn.services.client.sharedstub.domain.ProviderProfile;
+import tn.services.client.sharedstub.domain.ServiceOffering;
+import tn.services.client.sharedstub.repository.ProviderAvailabilityRepository;
+import tn.services.client.sharedstub.repository.ServiceCategoryRepository;
+import tn.services.client.sharedstub.repository.ServiceOfferingRepository;
 
 @Service
 public class ServiceCatalogService {
@@ -48,6 +48,20 @@ public class ServiceCatalogService {
             Double latitude,
             Double longitude,
             LocalDate availableOn) {
+        return search(category, zone, available, minRating, sort, latitude, longitude, availableOn, null);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ServiceCardResponse> search(
+            String category,
+            String zone,
+            Boolean available,
+            Double minRating,
+            String sort,
+            Double latitude,
+            Double longitude,
+            LocalDate availableOn,
+            String providerId) {
         if (minRating != null && (minRating < 0 || minRating > 5)) {
             throw new BusinessException(HttpStatus.BAD_REQUEST, "INVALID_RATING_FILTER",
                     "Minimum rating must be between 0 and 5.");
@@ -68,6 +82,8 @@ public class ServiceCatalogService {
         Map<String, Double> ratings = new HashMap<>();
         List<ServiceCardResponse> result = services.findAll().stream()
                 .filter(service -> service.getProvider().getUser().getAccountStatus() == AccountStatus.APPROVED)
+                .filter(service -> providerId == null || providerId.isBlank()
+                        || service.getProvider().getId().equals(providerId))
                 .filter(service -> normalizedCategory.isEmpty()
                         || service.getCategory().getName().toLowerCase(Locale.ROOT).contains(normalizedCategory))
                 .filter(service -> normalizedZone.isEmpty()
@@ -94,7 +110,7 @@ public class ServiceCatalogService {
     @Transactional(readOnly = true)
     public List<String> categories() {
         return categories.findAllByActiveTrueOrderByNameAsc().stream()
-                .map(tn.merghni.client.sharedstub.domain.ServiceCategory::getName)
+                .map(tn.services.client.sharedstub.domain.ServiceCategory::getName)
                 .toList();
     }
 

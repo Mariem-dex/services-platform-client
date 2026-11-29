@@ -1,7 +1,7 @@
-package tn.merghni.client.api.dto;
+package tn.services.client.api.dto;
 
 import jakarta.validation.constraints.NotNull;
-import tn.merghni.client.domain.AppointmentStatus;
+import tn.services.client.domain.AppointmentStatus;
 
 public record AppointmentStatusRequest(@NotNull AppointmentStatus status) {
 }

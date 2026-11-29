@@ -1,4 +1,4 @@
-package tn.merghni.client.api;
+package tn.services.client.api;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -10,9 +10,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import tn.merghni.client.api.dto.AppointmentResponse;
-import tn.merghni.client.api.dto.AppointmentStatusRequest;
-import tn.merghni.client.service.AppointmentService;
+import tn.services.client.api.dto.AppointmentResponse;
+import tn.services.client.api.dto.AppointmentStatusRequest;
+import tn.services.client.service.AppointmentService;
 
 @RestController
 @RequestMapping("/api/shared-stub/provider/appointments")

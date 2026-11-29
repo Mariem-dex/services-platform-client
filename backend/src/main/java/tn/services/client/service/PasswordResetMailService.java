@@ -1,4 +1,4 @@
-package tn.merghni.client.service;
+package tn.services.client.service;
 
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
@@ -7,7 +7,7 @@ import org.springframework.mail.MailException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
-import tn.merghni.client.api.BusinessException;
+import tn.services.client.api.BusinessException;
 
 @Service
 public class PasswordResetMailService {
@@ -33,7 +33,7 @@ public class PasswordResetMailService {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setFrom(senderAddress);
         message.setTo(recipient);
-        message.setSubject("Reset your Merghni password");
+        message.setSubject("Reset your Services password");
         message.setText("Use this one-time link within 30 minutes:\n"
                 + frontendUrl + "?token=" + token
                 + "\nIf you did not request a reset, ignore this message.");

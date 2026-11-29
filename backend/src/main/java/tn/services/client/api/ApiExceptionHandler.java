@@ -1,4 +1,4 @@
-package tn.merghni.client.api;
+package tn.services.client.api;
 
 import java.time.Instant;
 import java.util.LinkedHashMap;
@@ -10,7 +10,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import tn.merghni.client.api.dto.ApiError;
+import tn.services.client.api.dto.ApiError;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {

@@ -1,26 +1,26 @@
-package tn.merghni.client.service;
+package tn.services.client.service;
 
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import tn.merghni.client.api.BusinessException;
-import tn.merghni.client.api.dto.CreateReviewRequest;
-import tn.merghni.client.api.dto.ModerationAppealRequest;
-import tn.merghni.client.api.dto.ModerationAppealResponse;
-import tn.merghni.client.api.dto.ReviewResponse;
-import tn.merghni.client.api.dto.ReviewSubmissionResponse;
-import tn.merghni.client.domain.Appointment;
-import tn.merghni.client.domain.AppointmentStatus;
-import tn.merghni.client.domain.ModerationAppeal;
-import tn.merghni.client.domain.ModerationIncident;
-import tn.merghni.client.domain.Review;
-import tn.merghni.client.repository.AppointmentRepository;
-import tn.merghni.client.repository.ModerationAppealRepository;
-import tn.merghni.client.repository.ModerationIncidentRepository;
-import tn.merghni.client.repository.ReviewRepository;
-import tn.merghni.client.sharedstub.domain.ClientProfile;
-import tn.merghni.client.sharedstub.repository.ClientProfileRepository;
+import tn.services.client.api.BusinessException;
+import tn.services.client.api.dto.CreateReviewRequest;
+import tn.services.client.api.dto.ModerationAppealRequest;
+import tn.services.client.api.dto.ModerationAppealResponse;
+import tn.services.client.api.dto.ReviewResponse;
+import tn.services.client.api.dto.ReviewSubmissionResponse;
+import tn.services.client.domain.Appointment;
+import tn.services.client.domain.AppointmentStatus;
+import tn.services.client.domain.ModerationAppeal;
+import tn.services.client.domain.ModerationIncident;
+import tn.services.client.domain.Review;
+import tn.services.client.repository.AppointmentRepository;
+import tn.services.client.repository.ModerationAppealRepository;
+import tn.services.client.repository.ModerationIncidentRepository;
+import tn.services.client.repository.ReviewRepository;
+import tn.services.client.sharedstub.domain.ClientProfile;
+import tn.services.client.sharedstub.repository.ClientProfileRepository;
 
 @Service
 public class ReviewService {
@@ -86,6 +86,15 @@ public class ReviewService {
     @Transactional(readOnly = true)
     public List<ReviewResponse> findForProvider(String providerId) {
         return reviews.findByProviderIdOrderByCreatedAtDesc(providerId).stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ReviewResponse> findForClient(String userId) {
+        ClientProfile client = clients.findByUser_Id(userId).orElseThrow(() -> new BusinessException(
+                HttpStatus.NOT_FOUND, "CLIENT_PROFILE_NOT_FOUND", "Client profile was not found."));
+        return reviews.findByClientIdOrderByCreatedAtDesc(client.getId()).stream()
                 .map(this::toResponse)
                 .toList();
     }

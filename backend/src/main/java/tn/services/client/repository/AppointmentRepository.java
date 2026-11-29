@@ -1,9 +1,9 @@
-package tn.merghni.client.repository;
+package tn.services.client.repository;
 
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
-import tn.merghni.client.domain.Appointment;
+import tn.services.client.domain.Appointment;
 
 public interface AppointmentRepository extends JpaRepository<Appointment, String> {
     List<Appointment> findByClientIdOrderByScheduledAtDesc(String clientId);

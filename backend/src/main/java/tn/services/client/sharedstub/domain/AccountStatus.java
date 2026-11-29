@@ -1,4 +1,4 @@
-package tn.merghni.client.sharedstub.domain;
+package tn.services.client.sharedstub.domain;
 
 public enum AccountStatus {
     PENDING_APPROVAL,

@@ -1,4 +1,4 @@
-package tn.merghni.client.sharedstub;
+package tn.services.client.sharedstub;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -9,22 +9,22 @@ import org.springframework.context.event.EventListener;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-import tn.merghni.client.domain.ChatbotConfig;
-import tn.merghni.client.repository.ChatbotConfigRepository;
-import tn.merghni.client.sharedstub.domain.AccountStatus;
-import tn.merghni.client.sharedstub.domain.ClientProfile;
-import tn.merghni.client.sharedstub.domain.ProviderProfile;
-import tn.merghni.client.sharedstub.domain.ProviderAvailability;
-import tn.merghni.client.sharedstub.domain.ServiceCategory;
-import tn.merghni.client.sharedstub.domain.ServiceOffering;
-import tn.merghni.client.sharedstub.domain.UserAccount;
-import tn.merghni.client.sharedstub.domain.UserRole;
-import tn.merghni.client.sharedstub.repository.ClientProfileRepository;
-import tn.merghni.client.sharedstub.repository.ProviderProfileRepository;
-import tn.merghni.client.sharedstub.repository.ProviderAvailabilityRepository;
-import tn.merghni.client.sharedstub.repository.ServiceCategoryRepository;
-import tn.merghni.client.sharedstub.repository.ServiceOfferingRepository;
-import tn.merghni.client.sharedstub.repository.UserAccountRepository;
+import tn.services.client.domain.ChatbotConfig;
+import tn.services.client.repository.ChatbotConfigRepository;
+import tn.services.client.sharedstub.domain.AccountStatus;
+import tn.services.client.sharedstub.domain.ClientProfile;
+import tn.services.client.sharedstub.domain.ProviderProfile;
+import tn.services.client.sharedstub.domain.ProviderAvailability;
+import tn.services.client.sharedstub.domain.ServiceCategory;
+import tn.services.client.sharedstub.domain.ServiceOffering;
+import tn.services.client.sharedstub.domain.UserAccount;
+import tn.services.client.sharedstub.domain.UserRole;
+import tn.services.client.sharedstub.repository.ClientProfileRepository;
+import tn.services.client.sharedstub.repository.ProviderProfileRepository;
+import tn.services.client.sharedstub.repository.ProviderAvailabilityRepository;
+import tn.services.client.sharedstub.repository.ServiceCategoryRepository;
+import tn.services.client.sharedstub.repository.ServiceOfferingRepository;
+import tn.services.client.sharedstub.repository.UserAccountRepository;
 
 @Component
 public class DemoDataSeeder {
@@ -82,12 +82,12 @@ public class DemoDataSeeder {
             clients.save(profile);
         }
 
-        UserAccount provider = findOrCreateUser("provider@example.test", "+21620000002", "Demo provider",
+        UserAccount provider = findOrCreateUser("provider@example.test", "+21620000002", "Prestataire de démonstration",
                 "local-demo-provider-password", UserRole.PROVIDER, AccountStatus.APPROVED);
         ProviderProfile providerProfile = providers.findByUser_Id(provider.getId()).orElseGet(() -> {
             ProviderProfile profile = new ProviderProfile();
             profile.setUser(provider);
-            profile.setDomain("Home services");
+            profile.setDomain("Services à domicile");
             profile.setZone("Tunis");
             profile.setLatitude(36.8065);
             profile.setLongitude(10.1815);
@@ -101,8 +101,8 @@ public class DemoDataSeeder {
         if (services.count() == 0) {
             ServiceOffering service = new ServiceOffering();
             service.setProvider(providerProfile);
-            service.setTitle("Plumbing repair");
-            service.setDescription("Local demonstration listing for basic plumbing work.");
+            service.setTitle("Dépannage de plomberie");
+            service.setDescription("Prestation de démonstration pour des travaux courants de plomberie.");
             service.setCategory(plumbingCategory);
             service.setZone(providerProfile.getZone());
             service.setPrice(new BigDecimal("45.00"));
@@ -122,13 +122,13 @@ public class DemoDataSeeder {
         }
         if (chatbots.findFirstByLocale("fr").isEmpty()) {
             ChatbotConfig chatbot = new ChatbotConfig();
-            chatbot.setName("Assistant Merghni");
+            chatbot.setName("Assistant Services");
             chatbot.setLocale("fr");
             chatbots.save(chatbot);
         }
         if (chatbots.findFirstByLocale("ar").isEmpty()) {
             ChatbotConfig chatbot = new ChatbotConfig();
-            chatbot.setName("مساعد مرقني");
+            chatbot.setName("مساعد Services");
             chatbot.setLocale("ar");
             chatbots.save(chatbot);
         }

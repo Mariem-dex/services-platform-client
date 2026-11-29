@@ -1,4 +1,4 @@
-package tn.merghni.client.security;
+package tn.services.client.security;
 
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
@@ -13,9 +13,9 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
-import tn.merghni.client.sharedstub.domain.AccountStatus;
-import tn.merghni.client.sharedstub.domain.UserAccount;
-import tn.merghni.client.sharedstub.repository.UserAccountRepository;
+import tn.services.client.sharedstub.domain.AccountStatus;
+import tn.services.client.sharedstub.domain.UserAccount;
+import tn.services.client.sharedstub.repository.UserAccountRepository;
 
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {

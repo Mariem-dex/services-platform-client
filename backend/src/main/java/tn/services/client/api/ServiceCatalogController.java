@@ -1,4 +1,4 @@
-package tn.merghni.client.api;
+package tn.services.client.api;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -12,8 +12,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import tn.merghni.client.api.dto.ServiceCardResponse;
-import tn.merghni.client.service.ServiceCatalogService;
+import tn.services.client.api.dto.ServiceCardResponse;
+import tn.services.client.service.ServiceCatalogService;
 
 @RestController
 @RequestMapping("/api/services")
@@ -36,8 +36,9 @@ public class ServiceCatalogController {
             @RequestParam(defaultValue = "relevance") String sort,
             @RequestParam(required = false) Double latitude,
             @RequestParam(required = false) Double longitude,
-            @RequestParam(required = false) LocalDate availableOn) {
-        return catalog.search(category, zone, available, minRating, sort, latitude, longitude, availableOn);
+            @RequestParam(required = false) LocalDate availableOn,
+            @RequestParam(required = false) String providerId) {
+        return catalog.search(category, zone, available, minRating, sort, latitude, longitude, availableOn, providerId);
     }
 
     @GetMapping("/categories")

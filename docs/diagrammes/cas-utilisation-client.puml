@@ -1,0 +1,90 @@
+@startuml
+title Services - Cas d'utilisation de la partie Client
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+actor Visiteur
+actor Client
+actor "Administrateur\n(stub minimal)" as Admin
+actor "Fournisseur\n(stub minimal)" as Provider
+
+rectangle "Services - périmètre Client" {
+  usecase "Consulter le catalogue\n(MS4)" as Browse
+  usecase "Rechercher et filtrer\nles services (MS9)" as Search
+  usecase "Visualiser la carte\nou saisir une zone" as Map
+  usecase "Consulter une fiche\nservice / fournisseur" as Detail
+  usecase "S'inscrire" as Register
+  usecase "S'authentifier (MS8)" as Login
+  usecase "Réinitialiser le mot\nde passe" as Reset
+  usecase "Gérer profil et\npréférences" as Profile
+  usecase "Créer une demande\nde réservation" as Book
+  usecase "Suivre l'état d'une\ndemande (MS11)" as Track
+  usecase "Annuler une demande\nselon la règle RG7" as Cancel
+  usecase "Consulter les\nnotifications" as Notifications
+  usecase "Publier un avis\n(MS10)" as Review
+  usecase "Être orienté par le\nchatbot (MS12)" as Chatbot
+  usecase "Signaler un contenu\nou comportement" as Report
+  usecase "Consulter un avertissement\net contester" as Appeal
+  usecase "Approuver / refuser\nune inscription" as Approve
+  usecase "Accepter / refuser /\nterminer une demande" as ProviderDecision
+  usecase "Vérifier rôle, approbation,\nétat et règles métier" as Validate
+  usecase "Appliquer le filtre de\ntermes configurés" as Moderate
+}
+
+Visiteur --> Browse
+Visiteur --> Search
+Visiteur --> Map
+Visiteur --> Detail
+Visiteur --> Register
+Visiteur --> Login
+Visiteur --> Reset
+Visiteur --> Chatbot
+
+Client --> Browse
+Client --> Search
+Client --> Map
+Client --> Detail
+Client --> Profile
+Client --> Book
+Client --> Track
+Client --> Cancel
+Client --> Notifications
+Client --> Review
+Client --> Chatbot
+Client --> Report
+Client --> Appeal
+
+Admin --> Approve
+Provider --> ProviderDecision
+
+Book ..> Login : <<include>>
+Book ..> Validate : <<include>>
+Cancel ..> Validate : <<include>>
+Review ..> Validate : <<include>>
+Review ..> Moderate : <<include>>
+Chatbot ..> Moderate : <<include>>
+Track ..> Notifications : <<include>>
+ProviderDecision ..> Notifications : <<include>>
+Approve ..> Notifications : <<include>>
+
+note right of Validate
+  Seuls les comptes CLIENT approuvés,
+  authentifiés et non suspendus peuvent
+  réserver ou publier un avis.
+  Le serveur reste l'autorité de validation.
+end note
+
+note bottom of Cancel
+  PENDING : annulation libre.
+  ACCEPTED : annulation au moins 24 h
+  avant la prestation.
+end note
+
+note bottom of Admin
+  Les écrans et fonctions de gestion Admin/Fournisseur
+  sont hors périmètre. Ces acteurs n'interviennent
+  qu'au travers des endpoints shared-stub nécessaires
+  aux parcours Client.
+end note
+@enduml

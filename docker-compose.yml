@@ -2,8 +2,8 @@ services:
   mysql:
     image: mysql:8.4
     environment:
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-merghni}
-      MYSQL_USER: ${MYSQL_USER:-merghni_app}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-services}
+      MYSQL_USER: ${MYSQL_USER:-services_app}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:-local-demo-db-password}
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-local-demo-root-password}
     ports:
@@ -20,8 +20,8 @@ services:
     build:
       context: ./backend
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-merghni}?serverTimezone=UTC
-      SPRING_DATASOURCE_USERNAME: ${MYSQL_USER:-merghni_app}
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-services}?serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: ${MYSQL_USER:-services_app}
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:-local-demo-db-password}
       APP_JWT_SECRET: ${JWT_SECRET:-replace-with-at-least-32-random-bytes-for-local-demo}
       APP_ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@example.test}

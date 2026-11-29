@@ -1,4 +1,4 @@
-package tn.merghni.client.security;
+package tn.services.client.security;
 
 import java.util.Arrays;
 import org.springframework.beans.factory.annotation.Value;
@@ -33,7 +33,7 @@ public class SecurityConfig {
             JwtAuthenticationFilter jwtFilter,
             ApiAuthenticationEntryPoint authenticationEntryPoint,
             ApiAccessDeniedHandler accessDeniedHandler,
-            @Value("${app.cors.allowed-origins}") String origins) {
+            @Value("${CORS_ALLOWED_ORIGINS:http://localhost:4200}") String origins) {
         this.jwtFilter = jwtFilter;
         this.authenticationEntryPoint = authenticationEntryPoint;
         this.accessDeniedHandler = accessDeniedHandler;
@@ -58,7 +58,10 @@ public class SecurityConfig {
                                 "/api/auth/password-reset/request", "/api/auth/password-reset/confirm")
                         .permitAll()
                         .requestMatchers("/api/chatbot/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/services/**", "/api/reviews/provider/**").permitAll()
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/services/**", "/api/services",
+                                "/api/providers/**", "/api/providers",
+                                "/api/reviews/provider/**").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)

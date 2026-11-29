@@ -1,4 +1,4 @@
-package tn.merghni.client.service;
+package tn.services.client.service;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -7,26 +7,28 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import tn.merghni.client.api.BusinessException;
-import tn.merghni.client.api.dto.AuthResponse;
-import tn.merghni.client.api.dto.LoginRequest;
-import tn.merghni.client.api.dto.RegisterRequest;
-import tn.merghni.client.api.dto.RegistrationResponse;
-import tn.merghni.client.security.JwtService;
-import tn.merghni.client.sharedstub.domain.AccountStatus;
-import tn.merghni.client.sharedstub.domain.ClientProfile;
-import tn.merghni.client.sharedstub.domain.ProviderProfile;
-import tn.merghni.client.sharedstub.domain.UserAccount;
-import tn.merghni.client.sharedstub.domain.UserRole;
-import tn.merghni.client.sharedstub.repository.ClientProfileRepository;
-import tn.merghni.client.sharedstub.repository.ProviderProfileRepository;
-import tn.merghni.client.sharedstub.repository.UserAccountRepository;
+import tn.services.client.api.BusinessException;
+import tn.services.client.api.dto.AuthResponse;
+import tn.services.client.api.dto.LoginRequest;
+import tn.services.client.api.dto.RegisterRequest;
+import tn.services.client.api.dto.RegistrationResponse;
+import tn.services.client.security.JwtService;
+import tn.services.client.sharedstub.domain.AccountStatus;
+import tn.services.client.sharedstub.domain.ClientProfile;
+import tn.services.client.sharedstub.domain.ProviderProfile;
+import tn.services.client.sharedstub.service.ProviderProfileService;
+import tn.services.client.sharedstub.domain.UserAccount;
+import tn.services.client.sharedstub.domain.UserRole;
+import tn.services.client.sharedstub.repository.ClientProfileRepository;
+import tn.services.client.sharedstub.repository.ProviderProfileRepository;
+import tn.services.client.sharedstub.repository.UserAccountRepository;
 
 @Service
 public class AuthService {
     private final UserAccountRepository userAccounts;
     private final ClientProfileRepository clients;
     private final ProviderProfileRepository providers;
+    private final ProviderProfileService providerProfileService;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final long tokenLifetimeMinutes;
@@ -35,16 +37,19 @@ public class AuthService {
             UserAccountRepository userAccounts,
             ClientProfileRepository clients,
             ProviderProfileRepository providers,
+            ProviderProfileService providerProfileService,
             PasswordEncoder passwordEncoder,
             JwtService jwtService,
-            @org.springframework.beans.factory.annotation.Value("${app.jwt.expiration-minutes}") long tokenLifetimeMinutes) {
+            @org.springframework.beans.factory.annotation.Value("${app.jwt.expiration-minutes:60}") long tokenLifetimeMinutes) {
         this.userAccounts = userAccounts;
         this.clients = clients;
         this.providers = providers;
+        this.providerProfileService = providerProfileService;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.tokenLifetimeMinutes = tokenLifetimeMinutes;
     }
+
 
     @Transactional
     public RegistrationResponse register(RegisterRequest request) {
@@ -81,11 +86,14 @@ public class AuthService {
                 throw new BusinessException(HttpStatus.BAD_REQUEST, "PROVIDER_DETAILS_REQUIRED",
                         "A provider must supply a service domain and intervention zone.");
             }
+            // Use ProviderProfileService to create profile with default availability
             ProviderProfile profile = new ProviderProfile();
             profile.setUser(account);
             profile.setDomain(request.domain().trim());
             profile.setZone(request.zone().trim());
-            providers.save(profile);
+            // Save profile and generate default availability windows
+            // Save profile and generate default availability windows
+            providerProfileService.createWithDefaultAvailability(profile);
         }
         return new RegistrationResponse(account.getId(), role, account.getAccountStatus(),
                 "Registration submitted; administrator approval is required before protected actions.");
@@ -116,6 +124,13 @@ public class AuthService {
         return new AuthResponse(jwtService.issue(account), "Bearer",
                 Instant.now().plus(tokenLifetimeMinutes, ChronoUnit.MINUTES),
                 account.getId(), account.getName(), account.getRole());
+    }
+
+    @Transactional
+    public void logout(String userId) {
+        UserAccount account = userAccounts.findById(userId).orElseThrow(() -> new BusinessException(
+                HttpStatus.NOT_FOUND, "ACCOUNT_NOT_FOUND", "Account was not found."));
+        account.setTokenVersion(account.getTokenVersion() + 1);
     }
 
     private String normalizeEmail(String value) {

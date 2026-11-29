@@ -1,4 +1,4 @@
-package tn.merghni.client.api;
+package tn.services.client.api;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -15,12 +15,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import tn.merghni.client.api.dto.CreateReviewRequest;
-import tn.merghni.client.api.dto.ModerationAppealRequest;
-import tn.merghni.client.api.dto.ModerationAppealResponse;
-import tn.merghni.client.api.dto.ReviewResponse;
-import tn.merghni.client.api.dto.ReviewSubmissionResponse;
-import tn.merghni.client.service.ReviewService;
+import tn.services.client.api.dto.CreateReviewRequest;
+import tn.services.client.api.dto.ModerationAppealRequest;
+import tn.services.client.api.dto.ModerationAppealResponse;
+import tn.services.client.api.dto.ReviewResponse;
+import tn.services.client.api.dto.ReviewSubmissionResponse;
+import tn.services.client.service.ReviewService;
 
 @RestController
 @RequestMapping("/api")
@@ -47,6 +47,13 @@ public class ReviewController {
     @Operation(summary = "Read published reviews for one provider")
     public List<ReviewResponse> findForProvider(@PathVariable String providerId) {
         return reviewService.findForProvider(providerId);
+    }
+
+    @GetMapping("/client/reviews")
+    @PreAuthorize("hasRole('CLIENT')")
+    @Operation(summary = "List published reviews written by the current client")
+    public List<ReviewResponse> findForClient(@AuthenticationPrincipal String userId) {
+        return reviewService.findForClient(userId);
     }
 
     @PostMapping("/client/moderation/appeals")

@@ -1,20 +1,20 @@
-package tn.merghni.client.service;
+package tn.services.client.service;
 
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import tn.merghni.client.api.BusinessException;
-import tn.merghni.client.api.dto.ModerationIncidentResponse;
-import tn.merghni.client.api.dto.ModerationReportRequest;
-import tn.merghni.client.domain.ModerationIncident;
-import tn.merghni.client.domain.ModerationTargetType;
-import tn.merghni.client.repository.AppointmentRepository;
-import tn.merghni.client.repository.ModerationIncidentRepository;
-import tn.merghni.client.repository.ReviewRepository;
-import tn.merghni.client.sharedstub.domain.AccountStatus;
-import tn.merghni.client.sharedstub.repository.ProviderProfileRepository;
-import tn.merghni.client.sharedstub.repository.UserAccountRepository;
+import tn.services.client.api.BusinessException;
+import tn.services.client.api.dto.ModerationIncidentResponse;
+import tn.services.client.api.dto.ModerationReportRequest;
+import tn.services.client.domain.ModerationIncident;
+import tn.services.client.domain.ModerationTargetType;
+import tn.services.client.repository.AppointmentRepository;
+import tn.services.client.repository.ModerationIncidentRepository;
+import tn.services.client.repository.ReviewRepository;
+import tn.services.client.sharedstub.domain.AccountStatus;
+import tn.services.client.sharedstub.repository.ProviderProfileRepository;
+import tn.services.client.sharedstub.repository.UserAccountRepository;
 
 @Service
 public class ModerationIncidentService {

@@ -1,4 +1,4 @@
-package tn.merghni.client.api;
+package tn.services.client.api;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -15,10 +15,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import tn.merghni.client.api.dto.AppointmentResponse;
-import tn.merghni.client.api.dto.AppointmentStatusRequest;
-import tn.merghni.client.api.dto.CreateAppointmentRequest;
-import tn.merghni.client.service.AppointmentService;
+import tn.services.client.api.dto.AppointmentResponse;
+import tn.services.client.api.dto.AppointmentStatusRequest;
+import tn.services.client.api.dto.CreateAppointmentRequest;
+import tn.services.client.service.AppointmentService;
 
 @RestController
 @RequestMapping("/api/client/appointments")
@@ -44,6 +44,14 @@ public class AppointmentController {
     @Operation(summary = "List the current client's bookings")
     public List<AppointmentResponse> list(@AuthenticationPrincipal String userId) {
         return appointments.listForClient(userId);
+    }
+
+    @GetMapping("/{appointmentId}")
+    @Operation(summary = "Read one booking owned by the current client")
+    public AppointmentResponse get(
+            @AuthenticationPrincipal String userId,
+            @PathVariable String appointmentId) {
+        return appointments.getForClient(userId, appointmentId);
     }
 
     @PatchMapping("/{appointmentId}/cancel")

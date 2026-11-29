@@ -1,4 +1,4 @@
-package tn.merghni.client.service;
+package tn.services.client.service;
 
 import java.text.Normalizer;
 import java.util.Arrays;

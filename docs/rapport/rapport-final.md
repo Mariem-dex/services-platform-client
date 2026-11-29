@@ -1,10 +1,10 @@
-# Rapport final — Merghni, périmètre Client
+# Rapport final — Services, périmètre Client
 
 > État de livraison vérifié le 29 novembre 2026. Ce rapport distingue les fonctions implémentées des étapes encore bloquées par les prérequis locaux ou les décisions métier manquantes.
 
 ## 1. Introduction, contexte et problématique
 
-Merghni est une plateforme de mise en relation entre des clients et des fournisseurs de services. Le besoin Client consiste à découvrir des prestations de proximité, vérifier les informations du fournisseur, envoyer une demande de réservation et suivre son état, tout en respectant l'approbation des comptes, la modération et la protection des données.
+Services est une plateforme de mise en relation entre des clients et des fournisseurs de services. Le besoin Client consiste à découvrir des prestations de proximité, vérifier les informations du fournisseur, envoyer une demande de réservation et suivre son état, tout en respectant l'approbation des comptes, la modération et la protection des données.
 
 Cette livraison couvre le Web (Angular) et l'API (Spring Boot) de la partie Client. Les fonctions complètes Fournisseur, Administrateur et Admin SaaS restent à d'autres contributeurs. Les stubs partagés sont limités à l'approbation d'inscription, aux données de démonstration et à la réponse d'un fournisseur pour permettre les tests de bout en bout.
 
@@ -51,15 +51,15 @@ Cette livraison couvre le Web (Angular) et l'API (Spring Boot) de la partie Clie
 | CDC 6.1 | En tant que visiteur, je crée un compte Client; l'utilisation des fonctions protégées attend l'approbation. |
 | Maquettes / décisions | En tant que client, je gère mon profil, mes préférences, mes notifications, mes réservations, les avis et les contestations de modération. |
 
-Écrans Web livrés : catalogue/recherche/carte, détail de service et fournisseur, connexion/inscription, demandes et avis, notifications, profil/préférences/changement de mot de passe, chatbot et réinitialisation de mot de passe. Le formulaire de signalement est présent sur la fiche fournisseur.
+Les 20 routes d'écran attendues sont définies dans [`../conformite.md`](../conformite.md) : accueil, inscription, connexion, récupération du mot de passe, tableau de bord, recherche, résultats, carte, fiches fournisseur/service, création/liste/détail des réservations, liste/création d'avis, chatbot, notifications, signalement et profil/édition. Inscription et connexion partagent un composant configurable par route.
 
 ## 5. Cas d'utilisation
 
-La source Mermaid complète est dans [`../diagrammes/use-cases.md`](../diagrammes/use-cases.md). Le flux principal est : le visiteur recherche puis consulte une fiche; le client approuvé demande une réservation; le stub fournisseur accepte/refuse puis termine la prestation; le client suit l'état, reçoit des notifications et peut publier un avis seulement après `COMPLETED`.
+Les diagrammes Mermaid et PlantUML sont dans [`../diagrammes/use-cases.md`](../diagrammes/use-cases.md) et [`../diagrammes/cas-utilisation-client.puml`](../diagrammes/cas-utilisation-client.puml). Le flux principal est : le visiteur recherche puis consulte une fiche; le client approuvé demande une réservation; le stub fournisseur accepte/refuse puis termine la prestation; le client suit l'état, reçoit des notifications et peut publier un avis seulement après `COMPLETED`.
 
 ## 6. Modèle de classes et entités
 
-Le diagramme détaillé est dans [`../diagrammes/class-model.md`](../diagrammes/class-model.md). Le modèle métier fourni (`User`, `Client`, `Provider`, `Service`, `Appointment`, `Review`, `Conversation`, `ChatBot`, `Notification`) est conservé. Dans l'implémentation, `ClientProfile` et `ProviderProfile` sont des profils associés à `UserAccount`, et non des sous-classes JPA.
+Le diagramme détaillé est dans [`../diagrammes/class-model.md`](../diagrammes/class-model.md) et en PlantUML directement exploitable dans [`../diagrammes/classes-client.puml`](../diagrammes/classes-client.puml). Le modèle métier fourni (`User`, `Client`, `Provider`, `Service`, `Appointment`, `Review`, `Conversation`, `ChatBot`, `Notification`) est conservé. Dans l'implémentation, `ClientProfile` et `ProviderProfile` sont des profils associés à `UserAccount`, et non des sous-classes JPA.
 
 Entités et justifications supplémentaires :
 
@@ -95,11 +95,11 @@ Principaux endpoints documentés par OpenAPI :
 
 | Fonction | Endpoint |
 |---|---|
-| Inscription / connexion / utilisateur courant | `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me` |
+| Inscription / connexion / déconnexion / utilisateur courant | `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me` |
 | Catalogue public / catégories / détail | `GET /api/services`, `GET /api/services/categories`, `GET /api/services/{serviceId}` |
 | Profil / changement de mot de passe | `GET, PUT /api/client/profile`, `POST /api/client/profile/password` |
-| Réservation / suivi / annulation | `POST, GET /api/client/appointments`, `PATCH /api/client/appointments/{appointmentId}/cancel` |
-| Avis / avis du fournisseur / contestation | `POST /api/client/reviews`, `GET /api/reviews/provider/{providerId}`, `POST /api/client/moderation/appeals` |
+| Réservation / suivi / détail / annulation | `POST, GET /api/client/appointments`, `GET /api/client/appointments/{appointmentId}`, `PATCH /api/client/appointments/{appointmentId}/cancel` |
+| Avis / avis du client et fournisseur / contestation | `POST, GET /api/client/reviews`, `GET /api/reviews/provider/{providerId}`, `POST /api/client/moderation/appeals` |
 | Notifications | `GET /api/client/notifications`, `PATCH /api/client/notifications/{notificationId}/read` |
 | Signalements et incidents du client | `POST /api/client/moderation/reports`, `GET /api/client/moderation/incidents` |
 | Chatbot / récupération | `POST /api/chatbot/messages`, `POST /api/auth/password-reset/request`, `POST /api/auth/password-reset/confirm` |
@@ -121,11 +121,12 @@ Résultats effectivement observés :
 
 | Commande | Résultat |
 |---|---|
-| `C:\Users\Amal\.maven\maven-3.10.2\bin\mvn.cmd -q -f backend\pom.xml verify` | Réussi : 7 tests, 0 échec, 0 erreur; inclut tests MockMvc avec H2/Flyway. |
-| Depuis `frontend\`: `npm run test:ci` | Réussi : 2 tests frontend. |
-| Depuis `frontend\`: `npm run build` | Réussi : bundle Angular de production produit dans `frontend/dist/merghni-client`. |
+| `C:\Users\Amal\.maven\maven-3.10.2\bin\mvn.cmd -f backend\pom.xml clean verify` | Réussi : 13 tests déclarés, 12 réussis, 0 échec, 0 erreur, 1 test MySQL conditionnel ignoré; les tests MockMvc utilisent H2/Flyway. |
+| Depuis `frontend\`: `npm run test:ci` | Réussi : 8 tests frontend. |
+| Depuis `frontend\`: `npm run build` | Réussi : bundle Angular de production produit dans `frontend/dist/services-client`. |
+| PlantUML 1.2025.10 avec `-checkonly` sur les deux diagrammes | Réussi : les fichiers `.puml` sont syntaxiquement valides. |
 
-Le test d'intégration couvre notamment l'approbation, le filtre d'une disponibilité datée, le rejet d'un créneau hors disponibilité, l'annulation, la notification, le signalement et l'invalidation du JWT après changement de mot de passe. La vérification MySQL réelle et `docker compose up --build` restent non exécutées faute de Docker/MySQL local.
+Le test d'intégration couvre notamment l'approbation, le filtrage des services, la recommandation du chatbot par catégorie/zone/disponibilité, le rejet d'un créneau hors disponibilité, RG4/RG5/RG7/RG10/RG14, l'annulation, les notifications, le signalement, la déconnexion et l'invalidation du JWT après changement de mot de passe. La vérification MySQL réelle et `docker compose up --build` restent non exécutées faute de Docker/MySQL local. Le détail de conformité par section est dans [`../conformite.md`](../conformite.md), et la procédure MySQL dans [`../tests-mysql.md`](../tests-mysql.md).
 
 ## 12. Déploiement et exploitation
 
@@ -144,7 +145,7 @@ Le test d'intégration couvre notamment l'approbation, le filtre d'une disponibi
 - Le signalement est enregistré pour revue humaine, mais l'interface et le traitement administratif de la modération complète appartiennent à l'autre périmètre.
 - Docker, Flutter, remote GitHub, compte hébergeur et secrets de publication manquent; Compose, mobile et déploiement public ne sont pas vérifiés.
 - La revue de sécurité de base ne remplace pas un audit indépendant. Aucun rate limiting / verrouillage de connexion n'est configuré; SMTP doit être configuré pour la récupération par e-mail; une validation de sécurité avant exposition publique reste nécessaire.
-- Aucun commit ni historique distant n'est fourni dans cette livraison; le dépôt local est encore sur la branche initiale `master`.
+- Aucun commit ni historique distant n'est fourni dans cette livraison; le dépôt local est sur `develop`, sans remote GitHub configuré.
 
 ## 14. Conclusion
 

@@ -1,4 +1,4 @@
-package tn.merghni.client.api;
+package tn.services.client.api;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -9,9 +9,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import tn.merghni.client.api.dto.PasswordResetConfirmRequest;
-import tn.merghni.client.api.dto.PasswordResetRequest;
-import tn.merghni.client.service.PasswordResetService;
+import tn.services.client.api.dto.PasswordResetConfirmRequest;
+import tn.services.client.api.dto.PasswordResetRequest;
+import tn.services.client.service.PasswordResetService;
 
 @RestController
 @RequestMapping("/api/auth/password-reset")

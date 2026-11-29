@@ -1,4 +1,4 @@
-package tn.merghni.client.api;
+package tn.services.client.api;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -10,9 +10,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import tn.merghni.client.api.dto.NotificationResponse;
-import tn.merghni.client.domain.Notification;
-import tn.merghni.client.service.NotificationService;
+import tn.services.client.api.dto.NotificationResponse;
+import tn.services.client.domain.Notification;
+import tn.services.client.service.NotificationService;
 
 @RestController
 @RequestMapping("/api/client/notifications")

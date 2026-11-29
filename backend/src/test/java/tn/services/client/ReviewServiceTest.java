@@ -1,4 +1,4 @@
-package tn.merghni.client;
+package tn.services.client;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -13,21 +13,21 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import tn.merghni.client.api.BusinessException;
-import tn.merghni.client.api.dto.CreateReviewRequest;
-import tn.merghni.client.domain.Appointment;
-import tn.merghni.client.domain.AppointmentStatus;
-import tn.merghni.client.domain.ModerationIncident;
-import tn.merghni.client.domain.Review;
-import tn.merghni.client.repository.AppointmentRepository;
-import tn.merghni.client.repository.ModerationAppealRepository;
-import tn.merghni.client.repository.ModerationIncidentRepository;
-import tn.merghni.client.repository.ReviewRepository;
-import tn.merghni.client.service.ContentModerationService;
-import tn.merghni.client.service.ModerationIncidentService;
-import tn.merghni.client.service.ReviewService;
-import tn.merghni.client.sharedstub.domain.ClientProfile;
-import tn.merghni.client.sharedstub.repository.ClientProfileRepository;
+import tn.services.client.api.BusinessException;
+import tn.services.client.api.dto.CreateReviewRequest;
+import tn.services.client.domain.Appointment;
+import tn.services.client.domain.AppointmentStatus;
+import tn.services.client.domain.ModerationIncident;
+import tn.services.client.domain.Review;
+import tn.services.client.repository.AppointmentRepository;
+import tn.services.client.repository.ModerationAppealRepository;
+import tn.services.client.repository.ModerationIncidentRepository;
+import tn.services.client.repository.ReviewRepository;
+import tn.services.client.service.ContentModerationService;
+import tn.services.client.service.ModerationIncidentService;
+import tn.services.client.service.ReviewService;
+import tn.services.client.sharedstub.domain.ClientProfile;
+import tn.services.client.sharedstub.repository.ClientProfileRepository;
 
 @ExtendWith(MockitoExtension.class)
 class ReviewServiceTest {

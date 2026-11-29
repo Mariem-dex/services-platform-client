@@ -1,7 +1,7 @@
-package tn.merghni.client.sharedstub.repository;
+package tn.services.client.sharedstub.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import tn.merghni.client.sharedstub.domain.ProviderAvailability;
+import tn.services.client.sharedstub.domain.ProviderAvailability;
 
 public interface ProviderAvailabilityRepository extends JpaRepository<ProviderAvailability, String> {
     boolean existsByProvider_IdAndStartsAtLessThanAndEndsAtGreaterThan(
@@ -9,4 +9,5 @@ public interface ProviderAvailabilityRepository extends JpaRepository<ProviderAv
 
     boolean existsByProvider_IdAndStartsAtLessThanEqualAndEndsAtGreaterThan(
             String providerId, java.time.Instant requestedAt, java.time.Instant requestedAtInclusive);
+    boolean existsByProvider_Id(String providerId);
 }

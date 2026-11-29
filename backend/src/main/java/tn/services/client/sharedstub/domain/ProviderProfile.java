@@ -1,4 +1,4 @@
-package tn.merghni.client.sharedstub.domain;
+package tn.services.client.sharedstub.domain;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

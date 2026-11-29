@@ -1,4 +1,4 @@
-package tn.merghni.client.api;
+package tn.services.client.api;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -11,9 +11,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import tn.merghni.client.api.dto.RegistrationDecisionRequest;
-import tn.merghni.client.api.dto.RegistrationResponse;
-import tn.merghni.client.service.RegistrationApprovalService;
+import tn.services.client.api.dto.RegistrationDecisionRequest;
+import tn.services.client.api.dto.RegistrationResponse;
+import tn.services.client.service.RegistrationApprovalService;
 
 @RestController
 @RequestMapping("/api/shared-stub/registrations")

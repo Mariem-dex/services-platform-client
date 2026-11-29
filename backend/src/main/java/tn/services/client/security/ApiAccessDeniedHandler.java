@@ -1,4 +1,4 @@
-package tn.merghni.client.security;
+package tn.services.client.security;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
@@ -11,7 +11,7 @@ import org.springframework.http.MediaType;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.stereotype.Component;
-import tn.merghni.client.api.dto.ApiError;
+import tn.services.client.api.dto.ApiError;
 
 @Component
 public class ApiAccessDeniedHandler implements AccessDeniedHandler {

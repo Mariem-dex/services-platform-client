@@ -1,0 +1,264 @@
+@startuml
+title Services - Modèle de classes persistant et services du périmètre Client
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam shadowing false
+
+package "shared-stub (entités partagées)" {
+  class "UserAccount\nuser_account" as UserAccount {
+    +id: String <<PK, UUID>>
+    +name: String
+    +email: String?
+    +phone: String?
+    +passwordHash: String
+    +role: UserRole
+    +accountStatus: AccountStatus
+    +tokenVersion: int
+    +createdAt: Instant
+  }
+
+  class "ClientProfile\nclient_profile" as ClientProfile {
+    +id: String <<PK, UUID>>
+    +user: UserAccount <<FK, unique>>
+    +address: String?
+    +preferredLanguage: String
+    +theme: String
+    +appointmentReminders: boolean
+  }
+
+  class "ProviderProfile\nprovider_profile" as ProviderProfile {
+    +id: String <<PK, UUID>>
+    +user: UserAccount <<FK, unique>>
+    +domain: String
+    +zone: String
+    +latitude: Double?
+    +longitude: Double?
+  }
+
+  class "ServiceCategory\nservice_category" as ServiceCategory {
+    +id: String <<PK, UUID>>
+    +name: String <<unique>>
+    +active: boolean
+  }
+
+  class "ServiceOffering\nservice_offering" as ServiceOffering {
+    +id: String <<PK, UUID>>
+    +provider: ProviderProfile <<FK>>
+    +title: String
+    +description: String
+    +category: ServiceCategory <<FK>>
+    +zone: String
+    +price: BigDecimal
+    +available: boolean
+  }
+
+  class "ProviderAvailability\nprovider_availability" as ProviderAvailability {
+    +id: String <<PK, UUID>>
+    +provider: ProviderProfile <<FK>>
+    +startsAt: Instant
+    +endsAt: Instant
+  }
+}
+
+package "client-domain (entités JPA)" {
+  class "Appointment\nappointment" as Appointment {
+    +id: String <<PK, UUID>>
+    +clientId: String <<FK, scalar>>
+    +providerId: String <<FK, scalar>>
+    +serviceId: String <<FK, scalar>>
+    +scheduledAt: Instant
+    +status: AppointmentStatus
+    +createdAt: Instant
+    +updatedAt: Instant
+  }
+
+  class "Review\nreview" as Review {
+    +id: String <<PK, UUID>>
+    +appointmentId: String <<FK, unique, scalar>>
+    +clientId: String <<FK, scalar>>
+    +providerId: String <<FK, scalar>>
+    +rating: int
+    +comment: String
+    +createdAt: Instant
+  }
+
+  class "Notification\nnotification" as Notification {
+    +id: String <<PK, UUID>>
+    +userId: String <<FK, scalar>>
+    +appointmentId: String? <<FK, scalar>>
+    +type: String
+    +message: String
+    +readAt: Instant?
+    +createdAt: Instant
+  }
+
+  class "ModerationIncident\nmoderation_incident" as ModerationIncident {
+    +id: String <<PK, UUID>>
+    +userId: String <<FK, scalar>>
+    +source: String
+    +contentType: String
+    +targetType: String?
+    +targetId: String?
+    +matchedTerm: String?
+    +details: String?
+    +severity: String?
+    +status: String
+    +decisionReason: String?
+    +decidedByUserId: String? <<FK, scalar>>
+    +decidedAt: Instant?
+    +createdAt: Instant
+  }
+
+  class "ModerationAppeal\nmoderation_appeal" as ModerationAppeal {
+    +id: String <<PK, UUID>>
+    +incidentId: String <<FK, scalar>>
+    +userId: String <<FK, scalar>>
+    +reason: String
+    +status: String
+    +createdAt: Instant
+  }
+
+  class "PasswordResetToken\npassword_reset_token" as PasswordResetToken {
+    +id: String <<PK, UUID>>
+    +userId: String <<FK, scalar>>
+    +tokenHash: String <<unique>>
+    +expiresAt: Instant
+    +usedAt: Instant?
+    +createdAt: Instant
+  }
+
+  class "ChatbotConfig\nchatbot_config" as ChatbotConfig {
+    +id: String <<PK, UUID>>
+    +name: String
+    +locale: String
+  }
+
+  class "Conversation\nconversation" as Conversation {
+    +id: String <<PK, UUID>>
+    +clientId: String? <<FK, scalar>>
+    +chatbotId: String <<FK, scalar>>
+    +createdAt: Instant
+  }
+}
+
+package "client-services (non-persisted)" {
+  class ServiceCatalogService {
+    +search(filters): List<ServiceCardResponse>
+    +get(serviceId): ServiceCardResponse
+    +categories(): List<String>
+  }
+  class AppointmentService {
+    +create(userId, request): AppointmentResponse
+    +listForClient(userId): List<AppointmentResponse>
+    +getForClient(userId, appointmentId): AppointmentResponse
+    +cancel(userId, appointmentId): AppointmentResponse
+    +updateAsProvider(userId, appointmentId, status): AppointmentResponse
+  }
+  class ReviewService {
+    +create(userId, request): ReviewSubmissionResponse
+    +findForClient(userId): List<ReviewResponse>
+    +findForProvider(providerId): List<ReviewResponse>
+    +appeal(userId, request): ModerationAppealResponse
+  }
+  interface ChatbotResponseProvider {
+    +suggestCategory(message, locale): String?
+    +reply(message, category, locale): String
+  }
+  class PredefinedChatbotResponseProvider
+  class ChatbotService {
+    +respond(userId?, request): ChatbotResponse
+  }
+}
+
+enum UserRole {
+  VISITOR
+  CLIENT
+  PROVIDER
+  ADMIN
+  ADMIN_SAAS
+}
+
+enum AccountStatus {
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+enum AppointmentStatus {
+  PENDING
+  ACCEPTED
+  REFUSED
+  CANCELLED
+  COMPLETED
+}
+
+enum ModerationTargetType {
+  PROVIDER
+  REVIEW
+  USER
+  APPOINTMENT
+}
+
+UserAccount --> UserRole
+UserAccount --> AccountStatus
+Appointment --> AppointmentStatus
+
+UserAccount "1" -- "0..1" ClientProfile : JPA one-to-one
+UserAccount "1" -- "0..1" ProviderProfile : JPA one-to-one
+ProviderProfile "1" -- "0..*" ServiceOffering : JPA one-to-many
+ServiceCategory "1" -- "0..*" ServiceOffering : JPA one-to-many
+ProviderProfile "1" -- "0..*" ProviderAvailability : JPA one-to-many
+
+ClientProfile "1" .. "0..*" Appointment : client_id (FK SQL)
+ProviderProfile "1" .. "0..*" Appointment : provider_id (FK SQL)
+ServiceOffering "1" .. "0..*" Appointment : service_id (FK SQL)
+Appointment "1" -- "0..1" Review : unique appointment_id (FK SQL)
+ClientProfile "1" .. "0..*" Review : client_id (FK SQL)
+ProviderProfile "1" .. "0..*" Review : provider_id (FK SQL)
+UserAccount "1" .. "0..*" Notification : user_id (FK SQL)
+Appointment "0..1" .. "0..*" Notification : appointment_id (FK SQL)
+UserAccount "1" .. "0..*" ModerationIncident : user_id (FK SQL)
+UserAccount "0..1" .. "0..*" ModerationIncident : decided_by_user_id (FK SQL)
+ModerationIncident "1" .. "0..*" ModerationAppeal : incident_id (FK SQL)
+UserAccount "1" .. "0..*" ModerationAppeal : user_id (FK SQL)
+UserAccount "1" .. "0..*" PasswordResetToken : user_id (FK SQL)
+ClientProfile "0..1" .. "0..*" Conversation : client_id (FK SQL)
+ChatbotConfig "1" .. "0..*" Conversation : chatbot_id (FK SQL)
+
+ServiceCatalogService ..> ServiceOffering
+ServiceCatalogService ..> Review
+ServiceCatalogService ..> ProviderAvailability
+AppointmentService ..> Appointment
+AppointmentService ..> Notification
+ReviewService ..> Review
+ReviewService ..> ModerationIncident
+ReviewService ..> ModerationAppeal
+ChatbotService ..> ChatbotResponseProvider
+ChatbotService ..> Conversation
+ChatbotService ..> ModerationIncident
+PredefinedChatbotResponseProvider ..|> ChatbotResponseProvider
+
+note right of Appointment
+  JPA stores the three foreign keys as scalar String fields.
+  Referential constraints are enforced by the Flyway schema.
+end note
+
+note bottom of ModerationIncident
+  There is no separate sanction table/entity.
+  Incident status/severity/decision fields are configurable;
+  no automatic suspension duration or severity mapping is assumed.
+  targetType is persisted as String; the API request uses ModerationTargetType.
+end note
+
+note bottom of Conversation
+  Chatbot messages are not persisted; the table stores conversation metadata only.
+end note
+
+note bottom of ServiceOffering
+  No duplicate zones table: the intervention zone is stored on the provider
+  and the service offering. Coordinates are optional with manual-zone fallback.
+end note
+@enduml

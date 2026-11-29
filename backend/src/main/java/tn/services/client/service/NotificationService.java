@@ -1,10 +1,10 @@
-package tn.merghni.client.service;
+package tn.services.client.service;
 
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import tn.merghni.client.domain.Notification;
-import tn.merghni.client.repository.NotificationRepository;
+import tn.services.client.domain.Notification;
+import tn.services.client.repository.NotificationRepository;
 
 @Service
 public class NotificationService {
@@ -33,7 +33,7 @@ public class NotificationService {
     public Notification markRead(String userId, String notificationId) {
         Notification notification = notifications.findById(notificationId)
                 .filter(item -> item.getUserId().equals(userId))
-                .orElseThrow(() -> new tn.merghni.client.api.BusinessException(
+                .orElseThrow(() -> new tn.services.client.api.BusinessException(
                         org.springframework.http.HttpStatus.NOT_FOUND,
                         "NOTIFICATION_NOT_FOUND",
                         "Notification was not found."));

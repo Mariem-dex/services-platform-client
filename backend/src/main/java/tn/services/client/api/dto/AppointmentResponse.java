@@ -1,7 +1,7 @@
-package tn.merghni.client.api.dto;
+package tn.services.client.api.dto;
 
 import java.time.Instant;
-import tn.merghni.client.domain.AppointmentStatus;
+import tn.services.client.domain.AppointmentStatus;
 
 public record AppointmentResponse(
         String id,

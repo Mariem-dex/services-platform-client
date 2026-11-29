@@ -1,4 +1,4 @@
-package tn.merghni.client.api.dto;
+package tn.services.client.api.dto;
 
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;

@@ -1,15 +1,17 @@
-package tn.merghni.client.repository;
+package tn.services.client.repository;
 
 import java.util.Optional;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
-import tn.merghni.client.domain.Review;
+import tn.services.client.domain.Review;
 
 public interface ReviewRepository extends JpaRepository<Review, String> {
     boolean existsByAppointmentId(String appointmentId);
 
     List<Review> findByProviderIdOrderByCreatedAtDesc(String providerId);
+
+    List<Review> findByClientIdOrderByCreatedAtDesc(String clientId);
 
     boolean existsByIdAndProviderId(String id, String providerId);
 

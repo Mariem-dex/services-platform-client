@@ -1,4 +1,4 @@
-package tn.merghni.client.service;
+package tn.services.client.service;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -6,22 +6,22 @@ import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import tn.merghni.client.api.BusinessException;
-import tn.merghni.client.api.dto.AppointmentResponse;
-import tn.merghni.client.api.dto.CreateAppointmentRequest;
-import tn.merghni.client.domain.Appointment;
-import tn.merghni.client.domain.AppointmentStatus;
-import tn.merghni.client.repository.AppointmentRepository;
-import tn.merghni.client.repository.ReviewRepository;
-import tn.merghni.client.service.NotificationService;
-import tn.merghni.client.sharedstub.domain.AccountStatus;
-import tn.merghni.client.sharedstub.domain.ClientProfile;
-import tn.merghni.client.sharedstub.domain.ProviderProfile;
-import tn.merghni.client.sharedstub.domain.ServiceOffering;
-import tn.merghni.client.sharedstub.repository.ClientProfileRepository;
-import tn.merghni.client.sharedstub.repository.ProviderAvailabilityRepository;
-import tn.merghni.client.sharedstub.repository.ProviderProfileRepository;
-import tn.merghni.client.sharedstub.repository.ServiceOfferingRepository;
+import tn.services.client.api.BusinessException;
+import tn.services.client.api.dto.AppointmentResponse;
+import tn.services.client.api.dto.CreateAppointmentRequest;
+import tn.services.client.domain.Appointment;
+import tn.services.client.domain.AppointmentStatus;
+import tn.services.client.repository.AppointmentRepository;
+import tn.services.client.repository.ReviewRepository;
+import tn.services.client.service.NotificationService;
+import tn.services.client.sharedstub.domain.AccountStatus;
+import tn.services.client.sharedstub.domain.ClientProfile;
+import tn.services.client.sharedstub.domain.ProviderProfile;
+import tn.services.client.sharedstub.domain.ServiceOffering;
+import tn.services.client.sharedstub.repository.ClientProfileRepository;
+import tn.services.client.sharedstub.repository.ProviderAvailabilityRepository;
+import tn.services.client.sharedstub.repository.ProviderProfileRepository;
+import tn.services.client.sharedstub.repository.ServiceOfferingRepository;
 
 @Service
 public class AppointmentService {
@@ -88,6 +88,16 @@ public class AppointmentService {
         return appointments.findByClientIdOrderByScheduledAtDesc(client.getId()).stream()
                 .map(this::toResponse)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public AppointmentResponse getForClient(String userId, String appointmentId) {
+        ClientProfile client = clients.findByUser_Id(userId).orElseThrow(() -> new BusinessException(
+                HttpStatus.NOT_FOUND, "CLIENT_PROFILE_NOT_FOUND", "Client profile was not found."));
+        Appointment appointment = appointments.findByIdAndClientId(appointmentId, client.getId())
+                .orElseThrow(() -> new BusinessException(
+                        HttpStatus.NOT_FOUND, "APPOINTMENT_NOT_FOUND", "Appointment was not found."));
+        return toResponse(appointment);
     }
 
     @Transactional

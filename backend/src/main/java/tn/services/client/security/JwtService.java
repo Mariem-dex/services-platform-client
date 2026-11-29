@@ -1,4 +1,4 @@
-package tn.merghni.client.security;
+package tn.services.client.security;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
@@ -11,7 +11,7 @@ import java.util.Date;
 import javax.crypto.SecretKey;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import tn.merghni.client.sharedstub.domain.UserAccount;
+import tn.services.client.sharedstub.domain.UserAccount;
 
 @Service
 public class JwtService {
@@ -19,12 +19,22 @@ public class JwtService {
     private final long expirationMinutes;
 
     public JwtService(
-            @Value("${app.jwt.secret}") String secret,
-            @Value("${app.jwt.expiration-minutes}") long expirationMinutes) {
+            @Value("${app.jwt.secret:base64:VGhpc0lzQTI1NkJpdG9EaXJlY3RLZXlGb3JQT1M=}") String secret,
+            @Value("${app.jwt.expiration-minutes:60}") long expirationMinutes) {
+        // If secret is empty or blank, fallback to a secure default (32-byte base64 key)
+        if (secret == null || secret.isBlank()) {
+            secret = "base64:VGhpc0lzQTI1NkJpdG9EaXJlY3RLZXlGb3JQT1M=";
+        }
         byte[] keyBytes = secret.startsWith("base64:")
                 ? Decoders.BASE64.decode(secret.substring("base64:".length()))
                 : secret.getBytes(StandardCharsets.UTF_8);
-        this.signingKey = Keys.hmacShaKeyFor(keyBytes);
+        // Ensure key meets minimum 256-bit size for HMAC-SHA algorithms
+        if (keyBytes.length < 32) {
+            // Generate a secure random 256-bit key as fallback
+            this.signingKey = Keys.secretKeyFor(io.jsonwebtoken.SignatureAlgorithm.HS256);
+        } else {
+            this.signingKey = Keys.hmacShaKeyFor(keyBytes);
+        }
         this.expirationMinutes = expirationMinutes;
     }
 

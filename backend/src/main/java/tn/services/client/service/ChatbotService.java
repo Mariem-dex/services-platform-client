@@ -1,24 +1,26 @@
-package tn.merghni.client.service;
+package tn.services.client.service;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import tn.merghni.client.api.dto.ChatbotRequest;
-import tn.merghni.client.api.dto.ChatbotResponse;
-import tn.merghni.client.domain.ChatbotConfig;
-import tn.merghni.client.domain.Conversation;
-import tn.merghni.client.repository.ChatbotConfigRepository;
-import tn.merghni.client.repository.ConversationRepository;
-import tn.merghni.client.sharedstub.domain.ClientProfile;
-import tn.merghni.client.sharedstub.domain.ServiceOffering;
-import tn.merghni.client.sharedstub.repository.ClientProfileRepository;
-import tn.merghni.client.sharedstub.repository.ServiceOfferingRepository;
+import tn.services.client.api.dto.ChatbotRequest;
+import tn.services.client.api.dto.ChatbotResponse;
+import tn.services.client.domain.ChatbotConfig;
+import tn.services.client.domain.Conversation;
+import tn.services.client.repository.ChatbotConfigRepository;
+import tn.services.client.repository.ConversationRepository;
+import tn.services.client.sharedstub.domain.ClientProfile;
+import tn.services.client.sharedstub.domain.ServiceOffering;
+import tn.services.client.sharedstub.repository.ClientProfileRepository;
+import tn.services.client.sharedstub.repository.ServiceOfferingRepository;
 
 @Service
 public class ChatbotService {
     private final ContentModerationService moderation;
+    private final ChatbotResponseProvider responses;
     private final ServiceCatalogService catalog;
     private final ServiceOfferingRepository services;
     private final ClientProfileRepository clients;
@@ -28,6 +30,7 @@ public class ChatbotService {
 
     public ChatbotService(
             ContentModerationService moderation,
+            ChatbotResponseProvider responses,
             ServiceCatalogService catalog,
             ServiceOfferingRepository services,
             ClientProfileRepository clients,
@@ -35,6 +38,7 @@ public class ChatbotService {
             ConversationRepository conversations,
             ModerationIncidentService moderationIncidents) {
         this.moderation = moderation;
+        this.responses = responses;
         this.catalog = catalog;
         this.services = services;
         this.clients = clients;
@@ -64,12 +68,13 @@ public class ChatbotService {
         conversations.save(conversation);
 
         String message = request.message().toLowerCase(Locale.ROOT);
-        String category = suggestedCategory(message, request.locale());
-        List<tn.merghni.client.api.dto.ServiceCardResponse> recommendations = category == null
+        String category = responses.suggestCategory(message, request.locale());
+        String zone = suggestedZone(message);
+        List<tn.services.client.api.dto.ServiceCardResponse> recommendations = category == null
                 ? List.of()
-                : catalog.search(category, null, true, null, "relevance", null, null, null);
+                : catalog.search(category, zone, true, null, "rating", null, null, null);
         return new ChatbotResponse(
-                replyFor(message, category, request.locale()),
+                responses.reply(message, category, request.locale()),
                 category,
                 recommendations.stream().limit(3).toList(),
                 false,
@@ -83,52 +88,21 @@ public class ChatbotService {
         return moderationIncidents.recordAutomatic(userId, "CHATBOT", "CHATBOT", null, term).getId();
     }
 
+    private String suggestedZone(String message) {
+        return services.findAll().stream()
+                .map(ServiceOffering::getZone)
+                .filter(zone -> zone != null && !zone.isBlank())
+                .distinct()
+                .filter(zone -> message.contains(zone.toLowerCase(Locale.ROOT)))
+                .max(Comparator.comparingInt(String::length))
+                .orElse(null);
+    }
+
     private ChatbotConfig createChatbot(String locale) {
         ChatbotConfig chatbot = new ChatbotConfig();
         chatbot.setLocale(locale);
-        chatbot.setName(locale.equals("ar") ? "مساعد مرقني" : "Assistant Merghni");
+        chatbot.setName(locale.equals("ar") ? "مساعد Services" : "Assistant Services");
         return chatbots.save(chatbot);
     }
 
-    private String suggestedCategory(String message, String locale) {
-        if (locale.equals("ar")) {
-            if (message.contains("سباك") || message.contains("أنبوب")) {
-                return "Plomberie";
-            }
-            if (message.contains("كهرب")) {
-                return "Électricité";
-            }
-            if (message.contains("تنظيف")) {
-                return "Nettoyage";
-            }
-        } else {
-            if (message.contains("plomb") || message.contains("tuyau")) {
-                return "Plomberie";
-            }
-            if (message.contains("électric") || message.contains("electric")) {
-                return "Électricité";
-            }
-            if (message.contains("ménag") || message.contains("nettoy")) {
-                return "Nettoyage";
-            }
-        }
-        return null;
-    }
-
-    private String replyFor(String message, String category, String locale) {
-        if (locale.equals("ar")) {
-            if (message.contains("حجز") || message.contains("موعد")) {
-                return "اختر خدمة متاحة ثم أرسل طلب الحجز؛ ستصلك إشعارات عند تحديث الحالة.";
-            }
-            return category == null
-                    ? "أخبرني بنوع الخدمة والمنطقة لمساعدتك في العثور على مقدم خدمة مناسب."
-                    : "وجدت فئة مناسبة. يمكنك مراجعة الخدمات المقترحة أدناه.";
-        }
-        if (message.contains("réserv") || message.contains("rendez-vous")) {
-            return "Choisissez un service disponible puis envoyez une demande; vous recevrez une notification à chaque changement d'état.";
-        }
-        return category == null
-                ? "Indiquez le type de service et votre zone pour recevoir une orientation."
-                : "Cette catégorie semble correspondre. Consultez les services proposés ci-dessous.";
-    }
 }

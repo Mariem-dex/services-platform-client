@@ -1,4 +1,4 @@
-package tn.merghni.client.service;
+package tn.services.client.service;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -12,10 +12,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import tn.merghni.client.api.BusinessException;
-import tn.merghni.client.domain.PasswordResetToken;
-import tn.merghni.client.repository.PasswordResetTokenRepository;
-import tn.merghni.client.sharedstub.repository.UserAccountRepository;
+import tn.services.client.api.BusinessException;
+import tn.services.client.domain.PasswordResetToken;
+import tn.services.client.repository.PasswordResetTokenRepository;
+import tn.services.client.sharedstub.repository.UserAccountRepository;
 
 @Service
 public class PasswordResetService {

@@ -1,0 +1,18 @@
+spring:
+  datasource:
+    url: ${MYSQL_TEST_URL:jdbc:mysql://localhost:3306/services_test?serverTimezone=UTC}
+    username: ${MYSQL_TEST_USERNAME:services_app}
+    password: ${MYSQL_TEST_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+app:
+  admin:
+    email: ${APP_ADMIN_EMAIL:admin@example.test}
+    password: ${APP_ADMIN_PASSWORD:local-mysql-test-admin-password}
+  seed-demo-data: false
+  jwt:
+    secret: ${APP_JWT_SECRET:local-mysql-integration-test-signing-secret}

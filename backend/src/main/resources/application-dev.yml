@@ -1,0 +1,20 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:services-dev;MODE=MySQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+server:
+  port: ${SERVER_PORT:8081}
+app:
+  jwt:
+    secret: local-development-signing-key-minimum-32-bytes
+  cors:
+    allowed-origins: http://localhost:4200
+  admin:
+    email: admin@example.test
+    password: local-demo-admin-password
+  seed-demo-data: true

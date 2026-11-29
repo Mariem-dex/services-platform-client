@@ -34,3 +34,9 @@ application-local.yaml
 *.iml
 .DS_Store
 Thumbs.db
+# Generated reports & temporary files
+project_report.md
+project_report.pdf
+generate_report_pdf.py
+# Uploaded media
+.user_uploaded/

@@ -36,17 +36,17 @@ jobs:
         working-directory: frontend
         run: |
           if [ -n "$API_BASE_URL" ]; then
-            printf 'window.MERGHNI_CONFIG = { apiBaseUrl: "%s" };\n' "$API_BASE_URL" > public/app-config.js
+            printf 'window.SERVICES_CONFIG = { apiBaseUrl: "%s" };\n' "$API_BASE_URL" > public/app-config.js
           fi
       - name: Build for GitHub Pages
         working-directory: frontend
         run: npm run build -- --base-href "/${GITHUB_REPOSITORY#*/}/"
       - name: Prepare SPA fallback
         working-directory: frontend
-        run: cp dist/merghni-client/browser/index.html dist/merghni-client/browser/404.html
+        run: cp dist/services-client/browser/index.html dist/services-client/browser/404.html
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: frontend/dist/merghni-client/browser
+          path: frontend/dist/services-client/browser
 
   deploy:
     needs: build

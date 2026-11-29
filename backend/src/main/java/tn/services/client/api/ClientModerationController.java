@@ -1,4 +1,4 @@
-package tn.merghni.client.api;
+package tn.services.client.api;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -13,10 +13,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import tn.merghni.client.api.dto.ModerationIncidentResponse;
-import tn.merghni.client.api.dto.ModerationReportRequest;
-import tn.merghni.client.api.dto.ModerationReportResponse;
-import tn.merghni.client.service.ModerationIncidentService;
+import tn.services.client.api.dto.ModerationIncidentResponse;
+import tn.services.client.api.dto.ModerationReportRequest;
+import tn.services.client.api.dto.ModerationReportResponse;
+import tn.services.client.service.ModerationIncidentService;
 
 @RestController
 @RequestMapping("/api/client/moderation")

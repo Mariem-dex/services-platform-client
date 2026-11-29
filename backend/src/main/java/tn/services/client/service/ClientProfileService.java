@@ -1,18 +1,18 @@
-package tn.merghni.client.service;
+package tn.services.client.service;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.Objects;
-import tn.merghni.client.api.BusinessException;
-import tn.merghni.client.api.dto.ClientProfileResponse;
-import tn.merghni.client.api.dto.ChangePasswordRequest;
-import tn.merghni.client.api.dto.UpdateClientProfileRequest;
-import tn.merghni.client.sharedstub.domain.ClientProfile;
-import tn.merghni.client.sharedstub.domain.UserAccount;
-import tn.merghni.client.sharedstub.repository.ClientProfileRepository;
-import tn.merghni.client.sharedstub.repository.UserAccountRepository;
+import tn.services.client.api.BusinessException;
+import tn.services.client.api.dto.ClientProfileResponse;
+import tn.services.client.api.dto.ChangePasswordRequest;
+import tn.services.client.api.dto.UpdateClientProfileRequest;
+import tn.services.client.sharedstub.domain.ClientProfile;
+import tn.services.client.sharedstub.domain.UserAccount;
+import tn.services.client.sharedstub.repository.ClientProfileRepository;
+import tn.services.client.sharedstub.repository.UserAccountRepository;
 
 @Service
 public class ClientProfileService {

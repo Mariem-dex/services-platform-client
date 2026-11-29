@@ -1,14 +1,14 @@
-package tn.merghni.client.service;
+package tn.services.client.service;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import tn.merghni.client.api.BusinessException;
-import tn.merghni.client.api.dto.RegistrationDecisionRequest;
-import tn.merghni.client.api.dto.RegistrationResponse;
-import tn.merghni.client.sharedstub.domain.AccountStatus;
-import tn.merghni.client.sharedstub.domain.UserAccount;
-import tn.merghni.client.sharedstub.repository.UserAccountRepository;
+import tn.services.client.api.BusinessException;
+import tn.services.client.api.dto.RegistrationDecisionRequest;
+import tn.services.client.api.dto.RegistrationResponse;
+import tn.services.client.sharedstub.domain.AccountStatus;
+import tn.services.client.sharedstub.domain.UserAccount;
+import tn.services.client.sharedstub.repository.UserAccountRepository;
 
 @Service
 public class RegistrationApprovalService {

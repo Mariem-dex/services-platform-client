@@ -1,4 +1,4 @@
-package tn.merghni.client.domain;
+package tn.services.client.domain;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

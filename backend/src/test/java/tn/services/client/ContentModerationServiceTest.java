@@ -1,9 +1,9 @@
-package tn.merghni.client;
+package tn.services.client;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
-import tn.merghni.client.service.ContentModerationService;
+import tn.services.client.service.ContentModerationService;
 
 class ContentModerationServiceTest {
     @Test

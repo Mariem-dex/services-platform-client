@@ -1,4 +1,4 @@
-package tn.merghni.client;
+package tn.services.client;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -10,14 +10,14 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import tn.merghni.client.domain.ModerationIncident;
-import tn.merghni.client.repository.AppointmentRepository;
-import tn.merghni.client.repository.ModerationIncidentRepository;
-import tn.merghni.client.repository.ReviewRepository;
-import tn.merghni.client.service.ModerationIncidentService;
-import tn.merghni.client.service.NotificationService;
-import tn.merghni.client.sharedstub.repository.ProviderProfileRepository;
-import tn.merghni.client.sharedstub.repository.UserAccountRepository;
+import tn.services.client.domain.ModerationIncident;
+import tn.services.client.repository.AppointmentRepository;
+import tn.services.client.repository.ModerationIncidentRepository;
+import tn.services.client.repository.ReviewRepository;
+import tn.services.client.service.ModerationIncidentService;
+import tn.services.client.service.NotificationService;
+import tn.services.client.sharedstub.repository.ProviderProfileRepository;
+import tn.services.client.sharedstub.repository.UserAccountRepository;
 
 @ExtendWith(MockitoExtension.class)
 class ModerationIncidentServiceTest {
