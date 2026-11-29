@@ -1,0 +1,210 @@
+.chat-page {
+  margin: 0 auto;
+  max-width: 760px;
+  padding: 3rem 1.25rem 4rem;
+}
+
+.chat-heading {
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+.chat-heading h1 {
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  letter-spacing: -0.06em;
+  margin-bottom: 0.5rem;
+}
+
+.chat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1.2rem;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.chat-top {
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  gap: 0.75rem;
+  padding: 1rem 1.2rem;
+}
+
+.bot-avatar,
+.mini-avatar {
+  align-items: center;
+  background: var(--accent-soft);
+  border-radius: 50%;
+  color: var(--accent);
+  display: inline-flex;
+  flex: 0 0 2.5rem;
+  height: 2.5rem;
+  justify-content: center;
+}
+
+.chat-top strong,
+.chat-top small {
+  display: block;
+}
+
+.chat-top small {
+  color: var(--muted);
+  font-size: 0.75rem;
+  margin-top: 0.2rem;
+}
+
+.online-dot {
+  background: #61bb7c;
+  border: 3px solid var(--surface);
+  border-radius: 50%;
+  height: 0.8rem;
+  margin-inline-start: auto;
+  width: 0.8rem;
+}
+
+.message-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  max-height: 34rem;
+  min-height: 20rem;
+  overflow-y: auto;
+  padding: 1.2rem;
+}
+
+.message-row {
+  align-items: end;
+  display: flex;
+  gap: 0.5rem;
+  max-width: 88%;
+}
+
+.message-row p {
+  background: var(--surface-soft);
+  border-radius: 1rem 1rem 1rem 0.3rem;
+  line-height: 1.5;
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+}
+
+.mini-avatar {
+  flex-basis: 1.8rem;
+  height: 1.8rem;
+  width: 1.8rem;
+}
+
+.client-message {
+  align-self: end;
+}
+
+.client-message p {
+  background: var(--accent);
+  border-radius: 1rem 1rem 0.3rem 1rem;
+  color: white;
+}
+
+.recommendations {
+  display: grid;
+  gap: 0.5rem;
+  margin-inline-start: 2.3rem;
+  max-width: 90%;
+}
+
+.recommendation-card {
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.8rem;
+  color: var(--ink);
+  display: flex;
+  gap: 0.65rem;
+  padding: 0.7rem;
+  text-decoration: none;
+}
+
+.recommendation-icon {
+  align-items: center;
+  background: var(--accent-soft);
+  border-radius: 0.65rem;
+  color: var(--accent);
+  display: flex;
+  height: 2.2rem;
+  justify-content: center;
+  width: 2.2rem;
+}
+
+.recommendation-card strong,
+.recommendation-card small {
+  display: block;
+}
+
+.recommendation-card strong {
+  font-size: 0.85rem;
+}
+
+.recommendation-card small {
+  color: var(--muted);
+  font-size: 0.73rem;
+  margin-top: 0.15rem;
+}
+
+.rating {
+  color: #9c7016;
+  font-size: 0.75rem;
+  margin-inline-start: auto;
+}
+
+.appeal-panel {
+  background: var(--surface-soft);
+  border-radius: 0.8rem;
+  margin-inline-start: 2.3rem;
+  max-width: 90%;
+  padding: 0.85rem;
+}
+
+.appeal-panel .field {
+  margin-bottom: 0.7rem;
+}
+
+.chat-compose {
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 0.6rem;
+  padding: 1rem;
+}
+
+.chat-compose input {
+  background: var(--surface-soft);
+  border: 1px solid transparent;
+  border-radius: 0.8rem;
+  color: var(--ink);
+  flex: 1;
+  min-width: 0;
+  padding: 0.75rem 0.9rem;
+}
+
+.chat-footnote {
+  color: var(--muted);
+  font-size: 0.72rem;
+  margin: 0;
+  padding: 0 1rem 1rem;
+  text-align: center;
+}
+
+.visually-hidden {
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+@media (max-width: 480px) {
+  .chat-compose {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}

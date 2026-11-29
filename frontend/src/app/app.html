@@ -1,0 +1,32 @@
+<header class="topbar">
+  <a class="brand" routerLink="/" aria-label="Merghni home">
+    <span class="brand-mark" aria-hidden="true">M</span>
+    <span>merghni</span>
+  </a>
+  <nav class="main-nav" [attr.aria-label]="'nav.main' | translate">
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">{{ 'nav.services' | translate }}</a>
+    <a routerLink="/bookings" routerLinkActive="active" *ngIf="auth.isAuthenticated()">{{ 'nav.bookings' | translate }}</a>
+    <a routerLink="/notifications" routerLinkActive="active" *ngIf="auth.isAuthenticated()">{{ 'nav.notifications' | translate }}</a>
+    <a routerLink="/chatbot" routerLinkActive="active">{{ 'nav.assistant' | translate }}</a>
+  </nav>
+  <div class="top-actions">
+    <button class="language-switch" type="button" (click)="toggleLanguage()" [attr.aria-label]="'nav.changeLanguage' | translate">
+      {{ language() === 'fr' ? 'عربي' : 'Français' }}
+    </button>
+    <button class="icon-button" type="button" (click)="toggleTheme()" [attr.aria-label]="'nav.toggleTheme' | translate">
+      {{ isDark() ? '☼' : '◐' }}
+    </button>
+    <a class="button button-outline top-auth" routerLink="/login" *ngIf="!auth.isAuthenticated()">{{ 'nav.login' | translate }}</a>
+    <a class="avatar-link" routerLink="/profile" *ngIf="auth.isAuthenticated()" [attr.aria-label]="'nav.profile' | translate">M</a>
+  </div>
+</header>
+
+<main>
+  <div class="session-warning" role="status" *ngIf="sessionWarning()">{{ sessionWarning() }}</div>
+  <router-outlet />
+</main>
+
+<footer class="site-footer">
+  <span>© 2026 Merghni</span>
+  <span>{{ 'footer.tagline' | translate }}</span>
+</footer>
